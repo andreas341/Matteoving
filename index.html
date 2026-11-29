@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef6ff">
+<title>Mattetrening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: én lys arbeidsflate — nivå og tema øverst, ett oppgavekort i midten, fremgang under. Ett bevisst lyst tema; merkepenn-gult markerer reglene. */
+:root {
+  --bg: #eef6ff;
+  --surface: #ffffff;
+  --sunken: #f3f7fd;
+  --ink: #1f2b45;
+  --muted: #5d6b85;
+  --line: #d6e2f2;
+  --primary: #3d6dff;
+  --primary-ink: #ffffff;
+  --primary-soft: #e6edff;
+  --hl: #ffe066;
+  --hl-ink: #3b2f00;
+  --curve: #3d6dff;
+  --good: #16a35a;
+  --good-soft: #def7e8;
+  --bad: #e5484d;
+  --bad-soft: #fde7e8;
+  --lv1: #16a35a;
+  --lv1-soft: #e0f7ea;
+  --lv2: #3d8bff;
+  --lv2-soft: #e3efff;
+  --lv3: #ff8a1f;
+  --lv3-soft: #fff0e0;
+  --code-bg: #f4f7fc;
+  --shadow: 0 6px 24px rgba(61, 109, 255, .10);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+  --f-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.app { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Header */
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.brand { display: grid; gap: 4px; min-width: 0; }
+.eyebrow { margin: 0; font: 700 12px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; color: var(--primary); font: 800 clamp(34px, 6vw, 52px)/1 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.lead { margin: 6px 0 0; color: var(--muted); max-width: 58ch; }
+.stats { display: flex; gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 12px; padding: 8px 12px; display: grid; justify-items: center; min-width: 76px; }
+.stat b { font: 800 22px/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.stat:nth-child(1) b { color: var(--good); }
+.stat:nth-child(2) b { color: var(--primary); }
+.stat:nth-child(3) b { color: var(--lv3); }
+.stat span { font-size: 12px; color: var(--muted); }
+
+/* Controls */
+.controls { display: grid; gap: 12px; }
+.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.level { cursor: pointer; text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.level:hover { border-color: var(--primary); }
+.lv-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+.lv-desc { font-size: 13px; color: var(--muted); }
+.level.lv-lett[aria-checked="true"] { border-color: var(--lv1); background: var(--lv1-soft); }
+.level.lv-middels[aria-checked="true"] { border-color: var(--lv2); background: var(--lv2-soft); }
+.level.lv-vanskelig[aria-checked="true"] { border-color: var(--lv3); background: var(--lv3-soft); }
+.shape { display: inline-block; width: 11px; height: 11px; flex: none; }
+.lv-lett .shape { background: var(--lv1); border-radius: 50%; }
+.lv-middels .shape { background: var(--lv2); border-radius: 2px; }
+.lv-vanskelig .shape { background: var(--lv3); transform: rotate(45deg) scale(.88); }
+.topics { display: flex; flex-wrap: wrap; gap: 6px; position: relative; }
+.chip { cursor: pointer; padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; }
+.chip:hover { border-color: var(--primary); }
+.chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+/* Card */
+.card { grid-template-columns: minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: clamp(16px, 4vw, 28px); display: grid; gap: 16px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--ink); }
+.qtext { font-size: clamp(18px, 2.6vw, 21px); line-height: 1.55; min-width: 0; overflow-wrap: break-word; }
+.qfig { display: block; min-width: 0; max-width: 100%; }
+.eq { margin: 10px 0; }
+.tbwrap { overflow-x: auto; margin-top: 10px; }
+table.tb { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 17px; }
+.tb th, .tb td { border: 1px solid var(--line); padding: 6px 14px; text-align: center; }
+.tb th { background: var(--sunken); font-weight: 700; text-align: left; }
+pre.code { margin: 10px 0 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; overflow-x: auto; font: 15px/1.55 var(--f-code); }
+
+/* Math */
+.m { font-family: var(--f-math); font-size: 1.1em; }
+.m i, .expl i, .fb i { font-family: var(--f-math); font-style: italic; }
+sup { font-size: .68em; line-height: 0; position: relative; vertical-align: baseline; top: -.5em; }
+sub { font-size: .68em; line-height: 0; position: relative; vertical-align: baseline; bottom: -.25em; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; font-size: .9em; margin: 0 .12em; }
+.fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 .25em 1px; }
+.fr > span:last-child { padding: 1px .25em 0; }
+.rt { white-space: nowrap; }
+.rt > span { border-top: 1.5px solid currentColor; padding: 0 .1em; margin-left: .04em; }
+.sys { display: inline-flex; align-items: center; gap: .25em; }
+.sys .br { font-size: 2.7em; line-height: 1; font-weight: 400; transform: scaleX(.6); }
+.sys .rows { display: inline-grid; gap: .3em; }
+mark { background: var(--hl); color: var(--hl-ink); padding: 0 .2em; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Figures */
+.fig { width: 100%; max-width: 330px; height: auto; display: block; }
+.fig.wide { max-width: 420px; }
+.f-shape { fill: var(--sunken); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.f-mark { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.f-cut { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.f-t { fill: var(--ink); font: 700 15px var(--f-body); }
+.f-q { fill: var(--curve); font: 700 19px var(--f-body); }
+.g-grid { stroke: var(--line); stroke-width: 1; }
+.g-axis { stroke: var(--muted); stroke-width: 1.5; }
+.g-tick { fill: var(--muted); font: 11px var(--f-body); }
+.g-ax { fill: var(--muted); font: italic 13px var(--f-math); }
+.g-curve { stroke: var(--curve); stroke-width: 3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.g-pt { fill: var(--curve); stroke: var(--surface); stroke-width: 2; }
+
+/* Answer */
+.numrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#ans { font: 700 22px/1.2 var(--f-body); font-variant-numeric: tabular-nums; width: min(220px, 100%); padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--sunken); color: var(--ink); }
+#ans:focus { border-color: var(--primary); outline: none; }
+#ans:disabled { opacity: .8; }
+.unit { font-size: 18px; font-weight: 700; color: var(--muted); }
+.note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.opt { cursor: pointer; text-align: left; display: flex; gap: 12px; align-items: center; padding: 12px 14px; min-height: 58px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 18px; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+.opt:disabled { cursor: default; }
+.opt .k { flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font: 700 12px var(--f-body); background: var(--primary-soft); color: var(--primary); }
+.opt .ot { min-width: 0; overflow-wrap: anywhere; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.dim { opacity: .55; }
+.hint { margin: 0; min-height: 0; font-size: 14px; color: var(--bad); font-weight: 700; }
+.hint:empty { display: none; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { cursor: pointer; font-weight: 700; font-size: 16px; padding: 11px 18px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); }
+.btn:hover { border-color: var(--primary); }
+.btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 8px 12px; font-size: 18px; line-height: 1; }
+.btn.ghost { background: transparent; }
+.kbd-hint { font-size: 13px; color: var(--muted); margin-left: auto; }
+@media (pointer: coarse) { .kbd-hint { display: none; } }
+
+.fb { border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; border: 1.5px solid var(--line); }
+.fb.ok { background: var(--good-soft); border-color: var(--good); }
+.fb.bad { background: var(--bad-soft); border-color: var(--bad); }
+.fb.show { background: var(--sunken); }
+.fb-h { margin: 0; font: 800 20px/1.2 var(--f-display); }
+.fb.ok .fb-h { color: var(--good); }
+.fb.bad .fb-h { color: var(--bad); }
+.fb p { margin: 0; }
+.expl { line-height: 1.6; max-width: 70ch; }
+
+/* Progress */
+.progress { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px; }
+.progress summary { cursor: pointer; padding: 14px 0; font: 700 17px var(--f-display); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.progress summary span { font: 400 14px var(--f-body); color: var(--muted); }
+.prog-inner { display: grid; gap: 14px; padding-bottom: 18px; }
+.goalbar { height: 10px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); overflow: hidden; }
+.goalbar > span { display: block; height: 100%; background: var(--lv3); width: 0; }
+.ptable { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ptable th, .ptable td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+.ptable th[scope="row"] { text-align: left; font-weight: 700; }
+.ptable thead th { font-size: 13px; color: var(--muted); font-weight: 700; }
+.ptable thead th .lv-name { justify-content: center; font-size: 13px; gap: 6px; }
+.pc { display: inline-block; min-width: 46px; padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); }
+.pc.some { color: var(--ink); }
+.pc.done { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 700; }
+.prog-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { font-size: 13px; color: var(--muted); text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card.enter { animation: rise .22s ease-out; }
+  .fb { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
+@media (max-width: 520px) {
+  .stats { width: 100%; }
+  .stat { flex: 1; min-width: 0; }
+  .lv-desc { display: none; }
+  .level { padding: 10px 8px; }
+  .lv-name { font-size: 15px; gap: 6px; }
+  .ptable { font-size: 13px; }
+  .pc { min-width: 38px; padding: 2px 4px; }
+}
+
+/* Telefon */
+@media (max-width: 640px) {
+  body { font-size: 15px; padding-block: 14px 32px; }
+  .app { gap: 14px; }
+  .top { gap: 10px; }
+  h1 { font-size: 34px; }
+  .eyebrow { font-size: 11px; }
+  .stats { width: 100%; gap: 6px; }
+  .stat { flex: 1; min-width: 0; padding: 6px 4px; border-radius: 10px; }
+  .stat b { font-size: 19px; }
+  .stat span { font-size: 11px; }
+  .levels { gap: 6px; }
+  .level { padding: 10px 6px; min-height: 48px; justify-items: center; text-align: center; border-radius: 10px; }
+  .lv-name { font-size: 15px; gap: 6px; justify-content: center; }
+  .lv-desc { display: none; }
+  .topics { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 4px; scroll-padding-inline: 16px; }
+  .topics::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; padding: 10px 14px; font-size: 14px; }
+  .card { padding: 16px; border-radius: 14px; gap: 14px; }
+  .meta { font-size: 11px; gap: 8px; }
+  .qtext { font-size: 18px; line-height: 1.5; }
+  .fig, .fig.wide { max-width: 100%; }
+  .opts { grid-template-columns: 1fr; gap: 8px; }
+  .opt { min-height: 54px; font-size: 18px; padding: 10px 12px; }
+  .numrow { flex-wrap: nowrap; }
+  #ans { flex: 1 1 auto; width: auto; min-width: 0; font-size: 22px; }
+  .unit { font-size: 16px; }
+  .btn.small { min-width: 48px; min-height: 48px; }
+  .actions { gap: 8px; }
+  .actions .btn { flex: 1 1 0; min-height: 50px; padding: 12px 10px; }
+  .fb { padding: 12px 14px; }
+  .fb-h { font-size: 18px; }
+  .expl { font-size: 15px; }
+  pre.code { font-size: 14px; padding: 10px 12px; }
+  table.tb { font-size: 15px; }
+  .tb th, .tb td { padding: 6px 10px; }
+  .progress { padding: 2px 14px; border-radius: 14px; }
+  .ptable { font-size: 13px; }
+  .ptable th, .ptable td { padding: 6px 4px; }
+  .pc { min-width: 38px; padding: 2px 4px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">Matematikk · 10. trinn</p>
+      <h1>Mattetrening</h1>
+    </div>
+    <div class="stats" aria-label="Denne økten">
+      <div class="stat"><b id="st-right">0</b><span>riktige</span></div>
+      <div class="stat"><b id="st-total">0</b><span>besvart</span></div>
+      <div class="stat"><b id="st-streak">0</b><span>på rad</span></div>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Velg nivå og tema">
+    <div class="levels" id="levels" role="radiogroup" aria-label="Nivå"></div>
+    <div class="topics" id="topics" role="group" aria-label="Tema"></div>
+  </section>
+
+  <main class="card" id="card">
+    <div class="meta" id="meta"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qfig" id="qfig" hidden></div>
+    <div id="answer-area"></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="fb" id="fb" hidden aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn primary" id="checkbtn" type="button">Sjekk svar</button>
+      <button class="btn ghost" id="skipbtn" type="button">Vis løsning</button>
+      <button class="btn primary" id="nextbtn" type="button" hidden>Neste oppgave →</button>
+    </div>
+  </main>
+
+  <details class="progress" id="progress">
+    <summary>Fremgang</summary>
+    <div class="prog-inner">
+      <p style="margin:0; font-size:14px; color:var(--muted)">Et nivå er mestret når du har minst 8 riktige av de 10 siste oppgavene.</p>
+      <div class="tbwrap">
+        <table class="ptable">
+          <thead><tr><th scope="col" style="text-align:left">Tema</th><th scope="col"><span class="lv-name lv-lett"><span class="shape"></span>Lett</span></th><th scope="col"><span class="lv-name lv-middels"><span class="shape"></span>Middels</span></th><th scope="col"><span class="lv-name lv-vanskelig"><span class="shape"></span>Vanskelig</span></th></tr></thead>
+          <tbody id="prog-body"></tbody>
+        </table>
+      </div>
+      <div class="prog-foot"><button class="btn ghost" id="resetbtn" type="button">Nullstill fremgang</button></div>
+    </div>
+  </details>
+
+</div>
+
+<script id="gen">
+const GEN = (() => {
+/* ---------- hjelpere ---------- */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nz = (a, b) => { let v; do { v = ri(a, b); } while (v === 0); return v; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const MI = '−';
+function n(v) {
+  v = Math.round(v * 1e9) / 1e9;
+  if (Object.is(v, -0)) v = 0;
+  const neg = v < 0; v = Math.abs(v);
+  let [i, d] = String(v).split('.');
+  if (i.length > 4) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (neg ? MI : '') + i + (d ? ',' + d : '');
+}
+const pn = v => v < 0 ? '(' + n(v) + ')' : n(v);
+const pm = v => v < 0 ? ' ' + MI + ' ' + n(-v) : ' + ' + n(v);
+const X = '<i>x</i>', Y = '<i>y</i>', N = '<i>n</i>', A_ = '<i>a</i><sub>n</sub>';
+const sup = e => '<sup>' + (typeof e === 'number' ? n(e) : e) + '</sup>';
+const X2 = X + sup(2), N2 = N + sup(2);
+const m = s => '<span class="m">' + s + '</span>';
+const mk = s => '<mark>' + s + '</mark>';
+const rt = s => '<span class="rt">√<span>' + s + '</span></span>';
+const rtv = v => Number.isInteger(Math.sqrt(v)) ? n(Math.sqrt(v)) : rt(n(v));
+const frx = (t, b) => '<span class="fr"><span>' + t + '</span><span>' + b + '</span></span>';
+const frRaw = (a, b) => frx(n(a), n(b));
+function coefStr(c, v) { const a = Math.abs(c); if (!v) return n(a); return (a === 1 ? '' : n(a)) + v; }
+function poly(terms) {
+  let s = '';
+  for (const [c, v] of terms) {
+    if (!c) continue;
+    if (!s) s = (c < 0 ? MI : '') + coefStr(c, v);
+    else s += (c < 0 ? ' ' + MI + ' ' : ' + ') + coefStr(c, v);
+  }
+  return s || '0';
+}
+function F(a, b = 1) { if (b < 0) { a = -a; b = -b; } const g = gcd(a, b); return { n: a / g, d: b / g }; }
+const fadd = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+const fmul = (a, b) => F(a.n * b.n, a.d * b.d);
+const fdiv = (a, b) => F(a.n * b.d, a.d * b.n);
+const fr = a => a.d === 1 ? n(a.n) : (a.n < 0 ? MI : '') + frRaw(Math.abs(a.n), a.d);
+const redTail = (a, b) => { const f = F(a, b); return (f.d !== b || f.n !== a) ? ' = ' + fr(f) : ''; };
+function fracCoef(c, d, v) { const g = gcd(c, d); c /= g; d /= g; const top = poly([[c, v]]); return d === 1 ? top : frx(top, n(d)); }
+const pi = c => (c === 1 ? '' : n(c)) + 'π';
+const list = a => a.map(n).join(', ');
+const strip = s => String(s).replace(/<sup>/g, '^').replace(/<\/span><span>/g, '/').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+const opH = o => o === '<' ? '&lt;' : o === '>' ? '&gt;' : o;
+function num(q, answer, expl, o = {}) { return Object.assign({ type: 'num', q, answer: Math.round(answer * 1e9) / 1e9, expl }, o); }
+function mc(q, correct, wrong, expl, o = {}) {
+  const seen = new Set([strip(correct)]), opts = [correct];
+  for (const w of wrong) { const k = strip(w); if (!seen.has(k)) { seen.add(k); opts.push(w); } if (opts.length === 4) break; }
+  return Object.assign({ type: 'mc', q, options: shuffle(opts), correct, expl }, o);
+}
+function choice(q, options, correct, expl, o = {}) { return Object.assign({ type: 'mc', q, options, correct, expl }, o); }
+const tf = (q, truth, expl) => choice(q, ['Stemmer', 'Stemmer ikke'], truth ? 'Stemmer' : 'Stemmer ikke', expl);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const code = s => '<pre class="code"><code>' + esc(s) + '</code></pre>';
+function tbl(rows) { return '<div class="tbwrap"><table class="tb"><tbody>' + rows.map(r => '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'; }
+const sys = (r1, r2) => '<div class="eq">' + m('<span class="sys"><span class="br">{</span><span class="rows"><span>' + r1 + '</span><span>' + r2 + '</span></span></span>') + '</div>';
+const flip = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
+
+/* ---------- figurer ---------- */
+function tri(P, Q, R, lab) {
+  const cx = (P[0] + Q[0] + R[0]) / 3, cy = (P[1] + Q[1] + R[1]) / 3;
+  const unit = (A, B, s) => { const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy); return [dx / l * s, dy / l * s]; };
+  const u = unit(P, Q, 15), v = unit(P, R, 15);
+  const t = (A, B, s) => { if (!s) return ''; const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; const dx = mx - cx, dy = my - cy, l = Math.hypot(dx, dy) || 1; return '<text x="' + (mx + dx / l * 26).toFixed(1) + '" y="' + (my + dy / l * 22 + 6).toFixed(1) + '" text-anchor="middle" class="' + (s === '?' || s === 'x' ? 'f-q' : 'f-t') + '">' + s + '</text>'; };
+  return '<polygon points="' + P + ' ' + Q + ' ' + R + '" class="f-shape"/><path d="M' + (P[0] + u[0]) + ' ' + (P[1] + u[1]) + ' L' + (P[0] + u[0] + v[0]) + ' ' + (P[1] + u[1] + v[1]) + ' L' + (P[0] + v[0]) + ' ' + (P[1] + v[1]) + '" class="f-mark"/>' + t(P, Q, lab[0]) + t(P, R, lab[1]) + t(Q, R, lab[2]);
+}
+function triFig(lab, layout) {
+  if (layout === undefined) layout = ri(0, 2);
+  const L = [[[70, 175], [70, 40], [250, 175]], [[230, 175], [230, 40], [50, 175]], [[70, 40], [250, 40], [70, 175]]][layout];
+  return '<svg class="fig" viewBox="0 0 300 215" role="img" aria-label="Rettvinklet trekant">' + tri(L[0], L[1], L[2], lab) + '</svg>';
+}
+function simFig(sl, bl) {
+  return '<svg class="fig wide" viewBox="0 40 380 180" role="img" aria-label="To formlike trekanter">' + tri([66, 175], [66, 115], [146, 175], [sl[0], sl[1], '']) + tri([206, 185], [206, 65], [366, 185], [bl[0], bl[1], '']) + '</svg>';
+}
+function graphFig(fns, o = {}) {
+  const S = 22, lo = -5, hi = 5, pad = 18, W = (hi - lo) * S + pad * 2;
+  const px = x => pad + (x - lo) * S, py = y => pad + (hi - y) * S;
+  let s = '<svg class="fig" viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="Graf i et koordinatsystem">';
+  for (let i = lo; i <= hi; i++) s += '<line class="g-grid" x1="' + px(i) + '" x2="' + px(i) + '" y1="' + py(hi) + '" y2="' + py(lo) + '"/><line class="g-grid" x1="' + px(lo) + '" x2="' + px(hi) + '" y1="' + py(i) + '" y2="' + py(i) + '"/>';
+  s += '<line class="g-axis" x1="' + px(lo) + '" x2="' + px(hi) + '" y1="' + py(0) + '" y2="' + py(0) + '"/><line class="g-axis" x1="' + px(0) + '" x2="' + px(0) + '" y1="' + py(hi) + '" y2="' + py(lo) + '"/>';
+  [-4, -2, 2, 4].forEach(v => { s += '<text class="g-tick" x="' + px(v) + '" y="' + (py(0) + 14) + '" text-anchor="middle">' + n(v) + '</text><text class="g-tick" x="' + (px(0) - 5) + '" y="' + (py(v) + 4) + '" text-anchor="end">' + n(v) + '</text>'; });
+  s += '<text class="g-ax" x="' + (px(hi) - 2) + '" y="' + (py(0) - 6) + '" text-anchor="end">x</text><text class="g-ax" x="' + (px(0) + 7) + '" y="' + (py(hi) + 10) + '">y</text>';
+  const id = 'c' + Math.random().toString(36).slice(2, 9);
+  s += '<defs><clipPath id="' + id + '"><rect x="' + px(lo) + '" y="' + py(hi) + '" width="' + (hi - lo) * S + '" height="' + (hi - lo) * S + '"/></clipPath></defs>';
+  for (const f of fns) {
+    let d = '', pen = false;
+    for (let i = 0; i <= 1000; i++) { const x = lo + i * (hi - lo) / 1000, y = f(x); if (Number.isFinite(y) && Math.abs(y) <= 9) { d += (pen ? 'L' : 'M') + px(x).toFixed(1) + ' ' + py(y).toFixed(1); pen = true; } else pen = false; }
+    s += '<path class="g-curve" clip-path="url(#' + id + ')" d="' + d + '"/>';
+  }
+  (o.pts || []).forEach(([x, y]) => { if (Math.abs(x) <= 5 && Math.abs(y) <= 5) s += '<circle class="g-pt" cx="' + px(x) + '" cy="' + py(y) + '" r="5"/>'; });
+  return s + '</svg>';
+}
+function lFig(W, H, w, h) {
+  const sc = Math.min(220 / W, 150 / H), x0 = 58, y0 = 16;
+  const Wp = W * sc, Hp = H * sc, wp = w * sc, hp = h * sc;
+  const pts = [[x0, y0], [x0 + Wp - wp, y0], [x0 + Wp - wp, y0 + hp], [x0 + Wp, y0 + hp], [x0 + Wp, y0 + Hp], [x0, y0 + Hp]];
+  const t = (x, y, s, a) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (a || 'middle') + '" class="f-t">' + s + '</text>';
+  return '<svg class="fig" viewBox="0 0 ' + Math.ceil(x0 + Wp + 20) + ' ' + Math.ceil(y0 + Hp + 34) + '" role="img" aria-label="Rektangel der et hjørne er fjernet"><rect x="' + (x0 + Wp - wp).toFixed(1) + '" y="' + y0 + '" width="' + wp.toFixed(1) + '" height="' + hp.toFixed(1) + '" class="f-cut"/><polygon points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '" class="f-shape"/>' + t(x0 + Wp / 2, y0 + Hp + 24, W + ' cm') + t(x0 - 8, y0 + Hp / 2 + 5, H + ' cm', 'end') + t(x0 + Wp - wp / 2, y0 + hp - 9, w + ' cm') + t(x0 + Wp - wp - 8, y0 + hp / 2 + 5, h + ' cm', 'end') + '</svg>';
+}
+
+const TOP = [];
+const topic = (id, name, lv) => TOP.push(Object.assign({ id, name }, lv));
+const TRIPLES = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17], [12, 16, 20], [15, 20, 25], [7, 24, 25]];
+const fx = s => m('<i>f</i>(' + X + ') = ' + s);
+
+/* ================= TALL OG REGNING ================= */
+topic('tall', 'Tall og regning', {
+lett: [
+  () => { const a = ri(2, 12), b = ri(2, 12);
+    const f = pick([
+      [`${a} ${MI} ${a + b}`, -b, `Start på ${a} og gå ${a + b} steg ned på tallinja. Du passerer null og havner på ${n(-b)}.`],
+      [`${MI}${a} + ${b}`, b - a, `Start på ${n(-a)} og gå ${b} steg opp på tallinja: ${n(-a)} + ${b} = ${n(b - a)}.`],
+      [`${MI}${a} ${MI} ${b}`, -a - b, `Start på ${n(-a)} og gå ${b} steg til ned. Da havner du på ${n(-a - b)}.`],
+      [`(${MI}${a}) · ${b}`, -a * b, `${mk('Minus ganger pluss gir minus')}: ${a} · ${b} = ${a * b}, så svaret er ${n(-a * b)}.`],
+      [`(${MI}${a}) · (${MI}${b})`, a * b, `${mk('Minus ganger minus gir pluss')}: ${a} · ${b} = ${a * b}.`],
+      [`${a} ${MI} (${MI}${b})`, a + b, `${mk('Å trekke fra et negativt tall er det samme som å legge til')}: ${a} − (−${b}) = ${a} + ${b} = ${a + b}.`]
+    ]);
+    return num(`Regn ut ${m(f[0])}`, f[1], f[2]); },
+  () => { const a = ri(2, 9), b = ri(2, 9), c = ri(2, 9);
+    return mc(`Regn ut ${m(`${a} + ${b} · ${c}`)}`, n(a + b * c), [n((a + b) * c), n(a * b + c), n(a + b + c), n(a * b * c), n(a * (b + c))],
+      `${mk('Gange og dele regnes før pluss og minus')}. Først ${b} · ${c} = ${b * c}, deretter ${a} + ${b * c} = ${a + b * c}. Regner du ${a} + ${b} først, får du ${(a + b) * c}, og det er feil.`); },
+  () => { const [b, e] = pick([[3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [2, 3], [3, 3], [4, 3], [2, 4], [10, 3], [2, 5]]); const v = b ** e;
+    return mc(`Hva er ${m(b + sup(e))}?`, n(v), [n(b * e), n(b + e), n(b ** (e + 1)), n(e ** b)],
+      `${b}${sup(e)} betyr ${mk(`${b} ganget med seg selv ${e} ganger`)}: ${Array(e).fill(b).join(' · ')} = ${v}. Det er ikke det samme som ${b} · ${e} = ${b * e}.`); },
+  () => { let b, d; do { b = ri(2, 6); d = ri(2, 6); } while (b === d);
+    const a = ri(1, b - 1), c = ri(1, d - 1), L = b * d / gcd(b, d), s = fadd(F(a, b), F(c, d)), top = a * L / b + c * L / d;
+    return mc(`Regn ut ${m(frRaw(a, b) + ' + ' + frRaw(c, d))}`, m(fr(s)), [m(frRaw(a + c, b + d)), m(fr(F(a * c, b * d))), m(frRaw(a + c, b * d))],
+      `${mk('Brøker må ha lik nevner før du legger dem sammen')}. Fellesnevneren er ${L}: ${frRaw(a * L / b, L)} + ${frRaw(c * L / d, L)} = ${frRaw(top, L)}${redTail(top, L)}. Du kan ikke legge sammen tellerne og nevnerne hver for seg.`); },
+  () => { const k = ri(2, 13); return num(`Hva er ${m(rt(k * k))}?`, k, `Kvadratroten av ${k * k} er tallet som ganget med seg selv blir ${k * k}: ${k} · ${k} = ${k * k}, så ${rt(k * k)} = ${k}.`); },
+  () => { const x = ri(3, 8); const o = [`0,${x}`, `0,${x - 1}${ri(5, 9)}`, `0,${x - 1}${ri(0, 4)}${ri(1, 9)}`, `0,0${ri(x + 1, 9)}`];
+    return mc('Hvilket tall er størst?', m(o[0]), o.slice(1).map(m), `Sammenlign tidelene først. 0,${x} har ${x} tideler, og de andre har færre. ${mk('Flere sifre etter kommaet betyr ikke at tallet er større')}: 0,${x} = 0,${x}00.`); },
+  () => { const a = ri(2, 9), b = ri(2, 9), p = a * b;
+    return mc(`Regn ut ${m(`0,${a} · 0,${b}`)}`, m(n(p / 100)), [m(n(p / 10)), m(n(p / 1000)), m(n(p))], `Regn ${a} · ${b} = ${p} først. ${mk('Svaret skal ha like mange desimaler som tallene i oppgaven til sammen')}, altså 2: 0,${p < 10 ? '0' + p : p} = ${n(p / 100)}.`); }
+],
+middels: [
+  () => { const a = ri(2, 6), b = ri(2, 6), base = pick([2, 3, 5, 10]);
+    const f = pick([
+      [`${base}${sup(a)} · ${base}${sup(b)}`, a + b, `${mk('Ganger du potenser med samme grunntall, legger du sammen eksponentene')}: ${a} + ${b} = ${a + b}.`],
+      [`${base}${sup(a + b)} : ${base}${sup(b)}`, a, `${mk('Deler du potenser med samme grunntall, trekker du fra eksponentene')}: ${a + b} − ${b} = ${a}.`],
+      [`(${base}${sup(a)})${sup(b)}`, a * b, `${mk('Potens av en potens: gang eksponentene')}: ${a} · ${b} = ${a * b}.`]
+    ]);
+    return num(`Skriv som én potens: ${m(f[0] + ' = ' + base + sup('?'))}. Hva er eksponenten?`, f[1], f[2]); },
+  () => { const sig = pick([1.2, 2.5, 3.4, 4.5, 6.7, 7.2, 8.1, 9.3, 3.75]), e = pick([3, 4, 5, 6, 7, -2, -3, -4, -5]);
+    const sf = (c, x) => m(n(c) + ' · 10' + sup(x));
+    return mc(`Hvordan skrives ${m(n(sig * 10 ** e))} på standardform?`, sf(sig, e), [sf(sig, -e), sf(sig * 10, e - 1), sf(sig, e + (e > 0 ? 1 : -1))],
+      `${mk('Standardform er a · 10ⁿ der a er minst 1 og mindre enn 10')}. Flytt kommaet ${Math.abs(e)} plasser ${e > 0 ? 'til venstre' : 'til høyre'} for å få ${n(sig)}. Derfor blir eksponenten ${n(e)}. ${n(sig * 10)} · 10${sup(e - 1)} er riktig verdi, men ikke standardform.`); },
+  () => { let a, b, c, d; do { a = ri(1, 5); b = ri(2, 7); c = ri(1, 5); d = ri(2, 7); } while (a * d === b * c); const r = fdiv(F(a, b), F(c, d));
+    return mc(`Regn ut ${m(frRaw(a, b) + ' : ' + frRaw(c, d))}`, m(fr(r)), [m(fr(fmul(F(a, b), F(c, d)))), m(fr(fdiv(F(c, d), F(a, b)))), m(fr(F(a + d, b + c))), m(fr(F(a + c, b + d)))],
+      `${mk('Å dele på en brøk er det samme som å gange med den omvendte brøken')}: ${frRaw(a, b)} · ${frRaw(d, c)} = ${frRaw(a * d, b * c)}${redTail(a * d, b * c)}.`); },
+  () => { const [p, q, r] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10], [9, 12, 15]]);
+    return mc(`Hva er ${m(rt(`${p * p} + ${q * q}`))}?`, n(r), [n(p + q), n(p * p + q * q), n((p * p + q * q) / 2)],
+      `Regn ut det som står under rottegnet først: ${p * p} + ${q * q} = ${r * r}, og ${rt(r * r)} = ${r}. ${mk('Du kan ikke ta roten av hvert ledd for seg')}: ${rt(p * p)} + ${rt(q * q)} = ${p + q} er noe annet.`); },
+  () => { const a = ri(3, 9), neg = Math.random() < .5; const v = neg ? -a * a : a * a;
+    return mc(`Regn ut ${m(neg ? `${MI}${a}${sup(2)}` : `(${MI}${a})${sup(2)}`)}`, n(v), [n(-v), n(neg ? -2 * a : 2 * a), n(neg ? 2 * a : -2 * a)],
+      neg ? `${mk('Potensen gjelder bare ' + a + ', ikke minustegnet')}: ${MI}${a}${sup(2)} = ${MI}(${a} · ${a}) = ${n(-a * a)}.` : `${mk('Parentesen gjør at hele ' + MI + a + ' kvadreres')}: (${MI}${a}) · (${MI}${a}) = ${a * a}.`); },
+  () => { const a = ri(1, 9), b = ri(2, 4), d = ri(1, 5), k = ri(1, 3), c = d + k;
+    return num(`Regn ut ${m(`${a} + ${b} · (${c} ${MI} ${d})${sup(2)}`)}`, a + b * k * k, `${mk('Rekkefølge: parentes, potens, gange og dele, pluss og minus')}. Parentes: ${c} − ${d} = ${k}. Potens: ${k}${sup(2)} = ${k * k}. Gange: ${b} · ${k * k} = ${b * k * k}. Pluss: ${a} + ${b * k * k} = ${a + b * k * k}.`); }
+],
+vanskelig: [
+  () => { if (Math.random() < .6) { const [b, e] = pick([[2, 1], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [4, 2], [5, 2], [10, 2], [10, 3]]);
+      return mc(`Hva er ${m(b + sup(MI + e))}?`, m(fr(F(1, b ** e))), [m(n(-(b ** e))), m(n(-b * e)), m(fr(F(1, b * e))), m(n(b ** e)), m(MI + fr(F(1, b ** e)))], `${mk('En negativ eksponent betyr «én delt på»')}: ${b}${sup(MI + e)} = ${frx(1, b + sup(e))} = ${frRaw(1, b ** e)}. Svaret er positivt.`); }
+    const [p, q] = pick([[2, 3], [3, 4], [1, 2], [2, 5], [3, 2]]);
+    return mc(`Hva er ${m('(' + frRaw(p, q) + ')' + sup(MI + '2'))}?`, m(fr(F(q * q, p * p))), [m(fr(F(p * p, q * q))), m(MI + fr(F(p * p, q * q))), m(fr(F(2 * q, p)))], `${mk('Negativ eksponent snur brøken')}: (${frRaw(p, q)})${sup(MI + '2')} = (${frRaw(q, p)})${sup(2)} = ${frRaw(q * q, p * p)}.`); },
+  () => { const sf = (c, x) => m(n(c) + ' · 10' + sup(x));
+    if (Math.random() < .55) { const a = ri(2, 5), b = ri(2, 5), e1 = ri(2, 6), e2 = pick([ri(-7, -2), ri(2, 5)]); const pr = a * b, ex = e1 + e2;
+      const ok = pr >= 10 ? sf(pr / 10, ex + 1) : sf(pr, ex);
+      return mc(`Regn ut og skriv på standardform: ${sf(a, e1)} · ${sf(b, e2)}`, ok, [sf(pr, e1 * e2), pr >= 10 ? sf(pr / 10, ex) : sf(a + b, ex), pr >= 10 ? sf(pr, ex) : sf(pr, ex + 1), sf(pr >= 10 ? pr / 10 : pr, ex - 1)],
+        `Gang tallene: ${a} · ${b} = ${pr}. ${mk('Legg sammen eksponentene')}: ${e1} + ${pn(e2)} = ${n(ex)}. Det gir ${n(pr)} · 10${sup(ex)}${pr >= 10 ? `. Siden ${pr} er større enn 10, skriver du ${pr} = ${n(pr / 10)} · 10, og svaret blir ${n(pr / 10)} · 10${sup(ex + 1)}` : ''}.`); }
+    const [b, q] = pick([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [4, 2]]), a = b * q, e1 = ri(3, 9), e2 = pick([ri(1, 4), ri(-4, -1)]);
+    return mc(`Regn ut og skriv på standardform: ${m(frx(n(a) + ' · 10' + sup(e1), n(b) + ' · 10' + sup(e2)))}`, sf(q, e1 - e2), [sf(q, e1 + e2), sf(q, e2 - e1), sf(a - b, e1 - e2), sf(q, e1 * e2), sf(q, e1 - e2 + 1)],
+      `Del tallene: ${a} : ${b} = ${q}. ${mk('Trekk fra eksponentene')}: ${e1} − ${pn(e2)} = ${n(e1 - e2)}.`); },
+  () => { const k = ri(2, 5), r = pick([2, 3, 5, 6, 7]);
+    return mc(`Skriv ${m(rt(k * k * r))} så enkelt som mulig.`, m(k + rt(r)), [m((k * k) + rt(r)), m(r + rt(k)), m(rtv(k * k + r)), m(k + rt(k * r))],
+      `Finn et kvadrattall som går opp i ${k * k * r}: ${k * k * r} = ${k * k} · ${r}. ${mk('√(a · b) = √a · √b')}, så ${rt(k * k * r)} = ${rt(k * k)} · ${rt(r)} = ${k}${rt(r)}.`); },
+  () => { const a = 1, b = pick([2, 3, 4]), c = ri(1, 3), d = pick([2, 3, 4, 5]), e = ri(1, 3), f = pick([2, 3, 4]);
+    const prod = fmul(F(c, d), F(e, f)), ok = fadd(F(a, b), prod), wrong = fmul(fadd(F(a, b), F(c, d)), F(e, f));
+    return mc(`Regn ut ${m(frRaw(a, b) + ' + ' + frRaw(c, d) + ' · ' + frRaw(e, f))}`, m(fr(ok)), [m(fr(wrong)), m(fr(fadd(fadd(F(a, b), F(c, d)), F(e, f)))), m(fr(F(a + c * e, b + d * f)))],
+      `${mk('Gange kommer før pluss, også med brøker')}. ${frRaw(c, d)} · ${frRaw(e, f)} = ${frRaw(c * e, d * f)}${redTail(c * e, d * f)}. Så ${frRaw(a, b)} + ${fr(prod)} = ${fr(ok)}.`); },
+  () => { const b = pick([2, 2, 3]), k = b === 2 ? ri(3, 6) : ri(2, 3); const v = b ** (k + 1) - b ** k;
+    return mc(`Regn ut ${m(`${b}${sup(k + 1)} ${MI} ${b}${sup(k)}`)}`, n(v), [n(b), n(b ** k * 2 + 1), n((b - 1) ** k), n(b ** (2 * k + 1))],
+      `${mk('Du kan ikke trekke fra eksponentene')}. Skriv ${b}${sup(k + 1)} = ${b} · ${b}${sup(k)}. Da er ${b} · ${b}${sup(k)} − ${b}${sup(k)} = ${b - 1} · ${b}${sup(k)} = ${b - 1} · ${b ** k} = ${v}.`); }
+]
+});
+
+/* ================= ALGEBRA ================= */
+topic('algebra', 'Algebra', {
+lett: [
+  () => { const a = ri(1, 7), b = ri(1, 7);
+    return mc(`Trekk sammen: ${m(coefStr(a, X) + ' + ' + coefStr(b, X))}`, m(coefStr(a + b, X)), [m(coefStr(a + b, X2)), m(coefStr(a * b, X2)), m(coefStr(a * b, X)), m(coefStr(a + b + 1, X))],
+      `Begge leddene inneholder ${X}, altså er de ${mk('like ledd')}. Legg sammen tallene foran: ${a} + ${b} = ${a + b}${a === 1 || b === 1 ? ` (${X} betyr 1${X})` : ''}. ${mk('Eksponenten endrer seg ikke når du legger sammen')}, så det blir ikke ${X2}.`); },
+  () => { const a = ri(2, 6), b = ri(1, 9), c = ri(1, 5);
+    return mc(`Trekk sammen så mye som mulig: ${m(poly([[a, X], [b, ''], [c, X]]))}`, m(poly([[a + c, X], [b, '']])), [m(coefStr(a + b + c, X)), m(poly([[a + c, X2], [b, '']])), m(n(a + b + c))],
+      `Bare ${mk('like ledd')} kan slås sammen. ${coefStr(a, X)} og ${coefStr(c, X)} blir ${coefStr(a + c, X)}. Tallet ${b} har ingen ${X}, så det blir stående for seg selv: ${poly([[a + c, X], [b, '']])}.`); },
+  () => { const a = ri(2, 6), b = ri(2, 9);
+    const s = pick([
+      [`${coefStr(a, X)} + ${b} = ${coefStr(a + b, X)}`, false, `${coefStr(a, X)} og ${b} er ${mk('ikke like ledd')}: det ene har ${X}, det andre ikke. ${coefStr(a, X)} + ${b} kan ikke trekkes mer sammen.`],
+      [`${coefStr(a, X)} + ${coefStr(b, X)} = ${coefStr(a + b, X)}`, true, `Begge er ${X}-ledd, så du legger sammen tallene foran: ${a} + ${b} = ${a + b}.`],
+      [`${coefStr(a, X)} + ${X} = ${coefStr(a + 1, X2)}`, false, `${coefStr(a, X)} + ${X} = ${coefStr(a + 1, X)}. ${mk('Når du legger sammen, endres ikke eksponenten')}.`],
+      [`${X} · ${X} = ${X2}`, true, `${X} · ${X} betyr ${X} ganget med seg selv, og det skrives ${X2}.`],
+      [`${X} + ${X} = ${X2}`, false, `${X} + ${X} = 2${X}. ${mk('Det er ' + X + ' · ' + X + ' som blir ' + X2)}.`],
+      [`${coefStr(a, X)} · ${b} = ${coefStr(a * b, X)}`, true, `Du ganger tallene: ${a} · ${b} = ${a * b}, og ${X} blir stående.`],
+      [`${a}(${X} + ${b}) = ${coefStr(a, X)} + ${b}`, false, `${mk('Tallet foran parentesen skal ganges med begge leddene')}: ${a}(${X} + ${b}) = ${coefStr(a, X)} + ${a * b}.`],
+      [`${X2} + ${X2} = 2${X2}`, true, `To like ${X2}-ledd: 1 + 1 = 2, så 2${X2}.`],
+      [`${X2} + ${X2} = ${X}${sup(4)}`, false, `${X2} + ${X2} = 2${X2}. ${mk('Eksponentene legges bare sammen når du ganger')}: ${X2} · ${X2} = ${X}${sup(4)}.`]
+    ]);
+    return tf(`Stemmer det at ${m(s[0])}?`, s[1], s[2]); },
+  () => { const a = ri(2, 6), b = ri(2, 6);
+    if (Math.random() < .5) return mc(`Regn ut ${m(`${a} · ${coefStr(b, X)}`)}`, m(coefStr(a * b, X)), [m(coefStr(a * b, X2)), m(`${a}${b}${X}`), m(coefStr(a + b, X)), m(`${b}${a}${X}`)], `Gang tallene: ${a} · ${b} = ${a * b}. ${X} blir stående: ${coefStr(a * b, X)}.`);
+    return mc(`Regn ut ${m(`${coefStr(a, X)} · ${coefStr(b, X)}`)}`, m(coefStr(a * b, X2)), [m(coefStr(a * b, X)), m(coefStr(a + b, X2)), m(coefStr(a + b, X)), m(`${a}${b}${X2}`), m(coefStr(a, X2))], `${mk('Gang tallene for seg og bokstavene for seg')}: ${a} · ${b} = ${a * b} og ${X} · ${X} = ${X2}. Svaret er ${coefStr(a * b, X2)}.`); },
+  () => { const a = ri(2, 7), b = ri(1, 9), neg = Math.random() < .4, bb = neg ? -b : b;
+    return mc(`Løs opp parentesen: ${m(`${a}(${X}${pm(bb)})`)}`, m(poly([[a, X], [a * bb, '']])), [m(poly([[a, X], [bb, '']])), m(poly([[1, X], [a * bb, '']])), m(poly([[a, X], [a + bb, '']]))],
+      `${mk('Tallet foran parentesen ganges med hvert ledd inni')}: ${a} · ${X} = ${coefStr(a, X)} og ${a} · ${pn(bb)} = ${n(a * bb)}. Svaret blir ${poly([[a, X], [a * bb, '']])}.`); },
+  () => { const k = ri(2, 9), a = ri(2, 9), b = ri(1, 9);
+    const f = pick([
+      [coefStr(a, X), a * k, `${coefStr(a, X)} betyr ${a} · ${X}. ${mk('Tallet og bokstaven ganges')}: ${a} · ${k} = ${a * k}. Det blir ikke ${a}${k}.`],
+      [poly([[a, X], [b, '']]), a * k + b, `Sett inn ${k} for ${X}: ${a} · ${k} + ${b} = ${a * k} + ${b} = ${a * k + b}. ${mk('Gange før pluss')}.`],
+      [X2, k * k, `${X2} = ${X} · ${X} = ${k} · ${k} = ${k * k}. ${mk('Det er ikke ' + k + ' · 2')}.`]
+    ]);
+    return num(`Hva er ${m(f[0])} når ${m(X + ' = ' + k)}?`, f[1], f[2]); }
+],
+middels: [
+  () => { const a = ri(3, 9), b = ri(1, 8), c = ri(1, 9);
+    return mc(`Trekk sammen: ${m(`${coefStr(a, X)} ${MI} (${coefStr(b, X)} ${MI} ${c})`)}`, m(poly([[a - b, X], [c, '']])), [m(poly([[a - b, X], [-c, '']])), m(poly([[a + b, X], [-c, '']])), m(poly([[a + b, X], [c, '']]))],
+      `${mk('Minus foran en parentes snur fortegnet på alle leddene inni')}: ${coefStr(a, X)} − ${coefStr(b, X)} + ${c}. Trekk sammen: ${poly([[a - b, X], [c, '']])}.`); },
+  () => { let a, c; do { a = ri(2, 5); c = ri(2, 5); } while (a === c); const b = ri(1, 6), d = ri(1, 6);
+    return mc(`Løs opp og trekk sammen: ${m(`${a}(${X} + ${b}) ${MI} ${c}(${X} ${MI} ${d})`)}`, m(poly([[a - c, X], [a * b + c * d, '']])), [m(poly([[a - c, X], [a * b - c * d, '']])), m(poly([[a + c, X], [a * b - c * d, '']])), m(poly([[a - c, X], [a * b + d, '']]))],
+      `${a}(${X} + ${b}) = ${coefStr(a, X)} + ${a * b}. ${mk('Husk minus foran den andre parentesen')}: −${c}(${X} − ${d}) = −${coefStr(c, X)} + ${c * d}. Til sammen: ${poly([[a, X], [a * b, ''], [-c, X], [c * d, '']])} = ${poly([[a - c, X], [a * b + c * d, '']])}.`); },
+  () => { const a = ri(1, 9), t = ri(0, 2);
+    if (t === 0) return mc(`Regn ut ${m(`(${X} + ${a})${sup(2)}`)}`, m(poly([[1, X2], [2 * a, X], [a * a, '']])), [m(poly([[1, X2], [a * a, '']])), m(poly([[1, X2], [a, X], [a * a, '']])), m(poly([[1, X2], [2 * a, X], [2 * a, '']]))],
+      `${mk('Første kvadratsetning: (a + b)² = a² + 2ab + b²')}. Her blir det ${X2} + 2 · ${a} · ${X} + ${a}${sup(2)} = ${poly([[1, X2], [2 * a, X], [a * a, '']])}. Det er feil å bare kvadrere hvert ledd.`);
+    if (t === 1) return mc(`Regn ut ${m(`(${X} ${MI} ${a})${sup(2)}`)}`, m(poly([[1, X2], [-2 * a, X], [a * a, '']])), [m(poly([[1, X2], [-a * a, '']])), m(poly([[1, X2], [a * a, '']])), m(poly([[1, X2], [-2 * a, X], [-a * a, '']]))],
+      `${mk('Andre kvadratsetning: (a − b)² = a² − 2ab + b²')}. Her blir det ${X2} − ${coefStr(2 * a, X)} + ${a * a}. Det siste leddet er positivt fordi (${MI}${a}) · (${MI}${a}) = ${a * a}.`);
+    return mc(`Regn ut ${m(`(${X} + ${a})(${X} ${MI} ${a})`)}`, m(poly([[1, X2], [-a * a, '']])), [m(poly([[1, X2], [a * a, '']])), m(poly([[1, X2], [-2 * a, X], [a * a, '']])), m(poly([[1, X2], [-2 * a, '']]))],
+      `${mk('Konjugatsetningen: (a + b)(a − b) = a² − b²')}. Midtleddene +${coefStr(a, X)} og −${coefStr(a, X)} opphever hverandre, så svaret er ${X2} − ${a * a}.`); },
+  () => { if (Math.random() < .55) { const a = ri(2, 7), b = nz(-6, 7);
+      return mc(`Faktoriser ${m(poly([[a, X], [a * b, '']]))}`, m(`${a}(${X}${pm(b)})`), [m(`${a}(${X}${pm(a * b)})`), m(`${X}(${a}${pm(a * b)})`), m(`${coefStr(a, X)}(1${pm(b)})`)],
+        `Begge leddene kan deles på ${a}. ${mk('Sett den felles faktoren utenfor parentesen')}: ${poly([[a, X], [a * b, '']])} = ${a}(${X}${pm(b)}). Kontroller ved å gange ut igjen.`); }
+    const k = nz(-9, 9);
+    return mc(`Faktoriser ${m(poly([[1, X2], [k, X]]))}`, m(`${X}(${X}${pm(k)})`), [m(`(${X}${pm(k)})${sup(2)}`), m(`${X2}(1${pm(k)})`), m(`2${X}(${X}${pm(k)})`)],
+      `${X2} = ${X} · ${X} og ${poly([[k, X]])} = ${n(k)} · ${X}. ${mk(X + ' er felles faktor')}, så ${poly([[1, X2], [k, X]])} = ${X}(${X}${pm(k)}).`); },
+  () => { const a = ri(2, 5), b = ri(2, 5), t = ri(0, 2);
+    if (t === 0) return mc(`Forenkle ${m(`${X}${sup(a)} · ${X}${sup(b)}`)}`, m(X + sup(a + b)), [m(X + sup(a * b)), m('2' + X + sup(a + b)), m('2' + X + sup(a * b)), m(X + sup(a + b + 1)), m(coefStr(a + b, X))], `${mk('Ganger du potenser med samme grunntall, legger du sammen eksponentene')}: ${a} + ${b} = ${a + b}.`);
+    if (t === 1) return mc(`Forenkle ${m(`(${X}${sup(a)})${sup(b)}`)}`, m(X + sup(a * b)), [m(X + sup(a + b)), m(X + sup(a ** b)), m(b + X + sup(a)), m(X + sup(a * b + 1))], `${mk('Potens av en potens: gang eksponentene')}: ${a} · ${b} = ${a * b}.`);
+    return mc(`Forenkle ${m(frx(X + sup(a + b), X + sup(b)))}`, m(X + sup(a)), [m(X + sup(a + 2 * b)), m(X + sup((a + b) * b)), m(X + sup(a + b - 1))], `${mk('Deler du potenser med samme grunntall, trekker du fra eksponentene')}: ${a + b} − ${b} = ${a}.`); },
+  () => { const k = ri(1, 5), a = ri(2, 6), b = ri(1, 9);
+    const f = pick([[poly([[1, X2], [a, X]]), k * k - a * k], [poly([[a, X2]]), a * k * k], [poly([[1, X2], [-a, X], [b, '']]), k * k + a * k + b], [poly([[-1, X2], [a, X]]), -k * k - a * k]]);
+    const sub = f[0].split(X).join('(' + n(-k) + ')');
+    return num(`Hva er ${m(f[0])} når ${m(X + ' = ' + n(-k))}?`, f[1], `${mk('Sett inn med parentes')}: ${m(sub)} = ${n(f[1])}. Husk at (${MI}${k})${sup(2)} = ${k * k}, fordi minus ganger minus gir pluss.`); }
+],
+vanskelig: [
+  () => { const a = ri(2, 9), t = ri(0, 2);
+    if (t === 0) return mc(`Faktoriser ${m(poly([[1, X2], [-a * a, '']]))}`, m(`(${X} + ${a})(${X} ${MI} ${a})`), [m(`(${X} ${MI} ${a})${sup(2)}`), m(`(${X} + ${a})${sup(2)}`), m(`${X}(${X} ${MI} ${a * a})`)],
+      `${X2} − ${a * a} = ${X2} − ${a}${sup(2)}. ${mk('Konjugatsetningen baklengs')}: a² − b² = (a + b)(a − b).`);
+    if (t === 1) return mc(`Faktoriser ${m(poly([[1, X2], [2 * a, X], [a * a, '']]))}`, m(`(${X} + ${a})${sup(2)}`), [m(`(${X} + ${a})(${X} ${MI} ${a})`), m(`(${X} + ${2 * a})${sup(2)}`), m(`(${X} + ${a * a})(${X} + 1)`)],
+      `Første ledd er ${X2}, siste ledd er ${a}${sup(2)} = ${a * a}, og midtleddet er 2 · ${a} · ${X}. ${mk('Første kvadratsetning baklengs')} gir (${X} + ${a})${sup(2)}.`);
+    return mc(`Faktoriser ${m(poly([[1, X2], [-2 * a, X], [a * a, '']]))}`, m(`(${X} ${MI} ${a})${sup(2)}`), [m(`(${X} + ${a})${sup(2)}`), m(`(${X} + ${a})(${X} ${MI} ${a})`), m(`(${X} ${MI} ${2 * a})${sup(2)}`)],
+      `Midtleddet er negativt: −2 · ${a} · ${X}. ${mk('Andre kvadratsetning baklengs')} gir (${X} − ${a})${sup(2)}.`); },
+  () => { const a = ri(1, 8), b = ri(2, 6), t = ri(0, 2);
+    if (t === 0) return mc(`Forkort ${m(frx(poly([[1, X2], [-a * a, '']]), `${X} + ${a}`))}`, m(`${X} ${MI} ${a}`), [m(`${X} + ${a}`), m(`${X2} ${MI} ${a}`), m(`${X} ${MI} ${a * a}`)],
+      `Faktoriser telleren: ${X2} − ${a * a} = (${X} + ${a})(${X} − ${a}). ${mk('Nå kan du forkorte faktoren (' + X + ' + ' + a + ')')}, og du står igjen med ${X} − ${a}. Du kan ikke stryke ledd for ledd.`);
+    if (t === 1) return mc(`Forkort ${m(frx(poly([[1, X2], [2 * a, X], [a * a, '']]), `${X} + ${a}`))}`, m(`${X} + ${a}`), [m(`${X} ${MI} ${a}`), m(`${X} + ${2 * a}`), m(`${X2} + ${a}`)],
+      `Telleren er (${X} + ${a})${sup(2)} = (${X} + ${a})(${X} + ${a}). ${mk('Forkort én felles faktor')} mot nevneren, og svaret er ${X} + ${a}.`);
+    return mc(`Forkort ${m(frx(poly([[b, X2], [b * a, X]]), coefStr(b, X)))}`, m(`${X} + ${a}`), [m(poly([[b, X], [a, '']])), m(`${X} + ${b * a}`), m(`${X2} + ${a}`)],
+      `Sett ${coefStr(b, X)} utenfor i telleren: ${poly([[b, X2], [b * a, X]])} = ${coefStr(b, X)}(${X} + ${a}). ${mk('Forkort den felles faktoren ' + coefStr(b, X))}.`); },
+  () => { const a = ri(1, 6), t = ri(0, 2);
+    if (t === 0) return mc(`Forenkle ${m(`(${X} + ${a})${sup(2)} ${MI} (${X} ${MI} ${a})${sup(2)}`)}`, m(coefStr(4 * a, X)), [m('0'), m(n(2 * a * a)), m(poly([[4 * a, X], [2 * a * a, '']]))],
+      `(${X} + ${a})${sup(2)} = ${poly([[1, X2], [2 * a, X], [a * a, '']])} og (${X} − ${a})${sup(2)} = ${poly([[1, X2], [-2 * a, X], [a * a, '']])}. ${mk('Sett parentes rundt det du trekker fra')}: ${X2} og ${a * a} forsvinner, og ${coefStr(2 * a, X)} − (${MI}${coefStr(2 * a, X)}) = ${coefStr(4 * a, X)}.`);
+    if (t === 1) return mc(`Forenkle ${m(`(${X} + ${a})(${X} ${MI} ${a}) ${MI} ${X2}`)}`, m(n(-a * a)), [m(n(a * a)), m(poly([[2, X2], [-a * a, '']])), m(poly([[-2 * a, X]]))],
+      `${mk('Konjugatsetningen')}: (${X} + ${a})(${X} − ${a}) = ${X2} − ${a * a}. Trekker du fra ${X2}, står du igjen med ${n(-a * a)}.`);
+    return mc(`Forenkle ${m(`(${X} + ${a})${sup(2)} ${MI} ${X2}`)}`, m(poly([[2 * a, X], [a * a, '']])), [m(n(a * a)), m(coefStr(2 * a, X)), m(poly([[2 * a, X], [-a * a, '']]))],
+      `(${X} + ${a})${sup(2)} = ${poly([[1, X2], [2 * a, X], [a * a, '']])}. Trekk fra ${X2}: ${poly([[2 * a, X], [a * a, '']])}. ${mk('(x + a)² er ikke x² + a²')}.`); },
+  () => { const [a, b] = pick([[2, 3], [3, 4], [2, 5], [4, 5], [3, 5], [2, 7], [3, 7]]), L = a * b;
+    if (Math.random() < .5) return mc(`Trekk sammen ${m(frx(X, a) + ' + ' + frx(X, b))}`, m(frx(coefStr(a + b, X), L)), [m(frx('2' + X, a + b)), m(frx(X, a + b)), m(frx(X, L))],
+      `Fellesnevneren er ${L}: ${frx(coefStr(b, X), L)} + ${frx(coefStr(a, X), L)} = ${frx(coefStr(a + b, X), L)}. ${mk('Nevnerne legges aldri sammen')}.`);
+    const p = ri(2, 4), q = ri(1, 3), c = p * b - q * a;
+    return mc(`Trekk sammen ${m(frx(coefStr(p, X), a) + ' ' + MI + ' ' + frx(coefStr(q, X), b))}`, m(fracCoef(c, L, X)), [m(fracCoef(p - q, L, X)), m(fracCoef(p - q, b - a, X)), m(fracCoef(p * b + q * a, L, X))],
+      `Fellesnevneren er ${L}: ${frx(coefStr(p * b, X), L)} − ${frx(coefStr(q * a, X), L)} = ${frx(poly([[c, X]]), L)}${gcd(c, L) > 1 ? ' = ' + fracCoef(c, L, X) : ''}. ${mk('Utvid hver brøk før du trekker fra')}.`); },
+  () => { const a = ri(2, 5), p = ri(2, 4);
+    if (Math.random() < .5) return mc(`Forenkle ${m(`(${a}${X}${sup(p)})${sup(2)}`)}`, m(`${a * a}${X}${sup(2 * p)}`), [m(`${a}${X}${sup(2 * p)}`), m(`${a * a}${X}${sup(p + 2)}`), m(`${2 * a}${X}${sup(2 * p)}`), m(`${a * a}${X}${sup(2 * p + 1)}`), m(`${a * a}${X}${sup(p)}`)],
+      `${mk('Kvadratet gjelder både tallet og potensen')}: ${a}${sup(2)} = ${a * a} og (${X}${sup(p)})${sup(2)} = ${X}${sup(2 * p)}.`);
+    const b = ri(2, 5), q = ri(2, 4);
+    return mc(`Forenkle ${m(`${a}${X}${sup(p)}${Y} · ${b}${X}${Y}${sup(q)}`)}`, m(`${a * b}${X}${sup(p + 1)}${Y}${sup(q + 1)}`), [m(`${a + b}${X}${sup(p + 1)}${Y}${sup(q + 1)}`), m(`${a * b}${X}${sup(p)}${Y}${sup(q)}`), m(`${a * b}${X}${sup(p + 1)}${Y}${sup(q)}`)],
+      `Gang tallene: ${a} · ${b} = ${a * b}. ${mk('Legg sammen eksponentene for hver bokstav')}: ${X}${sup(p)} · ${X} = ${X}${sup(p + 1)} og ${Y} · ${Y}${sup(q)} = ${Y}${sup(q + 1)}. Husk at ${X} betyr ${X}${sup(1)}.`); },
+  () => { const a = nz(-7, 7), b = nz(-7, 7);
+    return mc(`Regn ut ${m(`(${X}${pm(a)})(${X}${pm(b)})`)}`, m(poly([[1, X2], [a + b, X], [a * b, '']])), [m(poly([[1, X2], [a * b, '']])), m(poly([[1, X2], [a * b, X], [a + b, '']])), m(poly([[1, X2], [a + b, X], [-(a * b), '']]))],
+      `${mk('Gang hvert ledd i den første parentesen med hvert ledd i den andre')}. ${X} · ${X} = ${X2}. Midtleddene: ${poly([[b, X]])} og ${poly([[a, X]])} blir ${poly([[a + b, X]])}. Siste ledd: ${pn(a)} · ${pn(b)} = ${n(a * b)}.`); }
+]
+});
+
+/* ================= LIKNINGER ================= */
+topic('likninger', 'Likninger og ulikheter', {
+lett: [
+  () => { const x = ri(-6, 15), a = ri(1, 12);
+    if (Math.random() < .5) return num(`Løs likningen ${m(`${X} + ${a} = ${n(x + a)}`)}`, x, `${mk('Trekk fra ' + a + ' på begge sider')}: ${X} = ${n(x + a)} − ${a} = ${n(x)}.`);
+    return num(`Løs likningen ${m(`${X} ${MI} ${a} = ${n(x - a)}`)}`, x, `${mk('Legg til ' + a + ' på begge sider')}: ${X} = ${n(x - a)} + ${a} = ${n(x)}.`); },
+  () => { const a = ri(2, 9), x = ri(1, 12); return num(`Løs likningen ${m(`${coefStr(a, X)} = ${a * x}`)}`, x, `${coefStr(a, X)} betyr ${a} · ${X}. ${mk('Del begge sider på ' + a)}: ${X} = ${a * x} : ${a} = ${x}.`); },
+  () => { const a = ri(2, 6), x = ri(1, 10), b = ri(1, 15);
+    return num(`Løs likningen ${m(`${coefStr(a, X)} + ${b} = ${a * x + b}`)}`, x, `Først ${mk('trekker du fra ' + b)} på begge sider: ${coefStr(a, X)} = ${a * x}. Så ${mk('deler du på ' + a)}: ${X} = ${x}.`); },
+  () => { const a = ri(2, 9), k = ri(2, 9);
+    if (Math.random() < .5) return mc(`Du skal løse ${m(`${coefStr(a, X)} = ${a * k}`)}. Hva er det lureste første steget?`, `Dele begge sider på ${a}`, [`Trekke fra ${a} på begge sider`, `Gange begge sider med ${a}`, `Dele bare høyre side på ${a}`],
+      `${coefStr(a, X)} betyr ${a} · ${X}. Det motsatte av å gange er å dele. ${mk('Det du gjør på den ene siden, må du gjøre på den andre')}.`);
+    return mc(`Du skal løse ${m(`${X} + ${a} = ${a + k}`)}. Hva er det lureste første steget?`, `Trekke fra ${a} på begge sider`, [`Dele begge sider på ${a}`, `Legge til ${a} på begge sider`, `Trekke fra ${a} bare på venstre side`],
+      `Det motsatte av å legge til ${a} er å trekke fra ${a}. ${mk('Gjør det samme på begge sider')}, så får du ${X} = ${k}.`); },
+  () => { const a = ri(2, 6), k = ri(1, 8), b = ri(1, 10), ok = Math.random() < .5, c = a * k + b + (ok ? 0 : nz(-3, 3));
+    return tf(`Er ${m(X + ' = ' + k)} en løsning av ${m(`${coefStr(a, X)} + ${b} = ${c}`)}?`, ok, `Sett inn ${k} for ${X}: ${a} · ${k} + ${b} = ${a * k + b}. ${ok ? `Det er lik høyre side, så ${X} = ${k} er en løsning.` : `Høyre side er ${c}, så ${X} = ${k} er ikke en løsning.`} ${mk('Sett alltid prøve på svaret ditt')}.`); }
+],
+middels: [
+  () => { let a, c; do { a = ri(2, 9); c = ri(1, 8); } while (a === c); const x = ri(-5, 8), b = ri(-10, 10), d = (a - c) * x + b;
+    return num(`Løs likningen ${m(`${poly([[a, X], [b, '']])} = ${poly([[c, X], [d, '']])}`)}`, x, `${mk('Samle ' + X + '-leddene på venstre side og tallene på høyre')}: ${poly([[a, X]])} − ${poly([[c, X]])} = ${n(d)} − ${pn(b)}. Det gir ${poly([[a - c, X]])} = ${n(d - b)}, så ${X} = ${n(x)}.`); },
+  () => { const a = ri(2, 5), b = nz(-5, 6), x = ri(-4, 8), c = a * (x + b);
+    return num(`Løs likningen ${m(`${a}(${X}${pm(b)}) = ${n(c)}`)}`, x, `${mk('Del begge sider på ' + a)}: ${X}${pm(b)} = ${n(c / a)}. Så ${b > 0 ? 'trekker du fra' : 'legger du til'} ${Math.abs(b)}: ${X} = ${n(x)}. Du kan også løse opp parentesen først: ${poly([[a, X], [a * b, '']])} = ${n(c)}.`); },
+  () => { const a = ri(2, 6), k = ri(-3, 8), b = ri(1, 9), x = a * k, c = k + b;
+    return num(`Løs likningen ${m(`${frx(X, a)} + ${b} = ${n(c)}`)}`, x, `Trekk fra ${b}: ${frx(X, a)} = ${n(k)}. ${mk('Gang begge sider med ' + a)}: ${X} = ${n(x)}.`); },
+  () => { const a = ri(2, 6), k = nz(-5, 8), b = ri(-9, 9), op = pick(['<', '>', '≤', '≥']), c = a * k + b;
+    const o = opH(op), fo = opH(flip[op]);
+    return mc(`Løs ulikheten ${m(`${poly([[a, X], [b, '']])} ${o} ${n(c)}`)}`, m(`${X} ${o} ${n(k)}`), [m(`${X} ${fo} ${n(k)}`), m(`${X} ${o} ${n(c - b)}`), m(`${X} ${o} ${n(-k)}`)],
+      `Løs den som en likning: ${coefStr(a, X)} ${o} ${n(c - b)}, så ${X} ${o} ${n(k)}. ${mk('Tegnet snur bare når du ganger eller deler med et negativt tall')}, og ${a} er positivt.`); },
+  () => { const x = ri(1, 15), y = ri(1, 12), askX = Math.random() < .5;
+    return num(`Løs likningssettet. Hva er ${askX ? X : Y}?${sys(`${X} + ${Y} = ${x + y}`, `${X} ${MI} ${Y} = ${n(x - y)}`)}`, askX ? x : y, `${mk('Legg sammen likningene')}, da forsvinner ${Y}: 2${X} = ${2 * x}, så ${X} = ${x}. Sett inn i den første: ${x} + ${Y} = ${x + y}, så ${Y} = ${y}.`); },
+  () => { const k = ri(2, 12);
+    return mc(`Løs likningen ${m(`${X2} = ${k * k}`)}`, m(`${X} = ${k} eller ${X} = ${MI}${k}`), [m(`${X} = ${k}`), m(`${X} = ${n(k * k / 2)}`), m(`${X} = ${k * k} eller ${X} = ${MI}${k * k}`)],
+      `Både ${k} · ${k} og (${MI}${k}) · (${MI}${k}) blir ${k * k}. ${mk('Likningen har to løsninger')}: ${X} = ${k} og ${X} = ${MI}${k}.`); }
+],
+vanskelig: [
+  () => { const [a, b] = pick([[2, 3], [3, 4], [2, 5], [3, 6], [4, 6], [2, 4]]), L = a * b / gcd(a, b), k = ri(1, 5) * (Math.random() < .2 ? -1 : 1), x = L * k, c = x / a + x / b;
+    return num(`Løs likningen ${m(`${frx(X, a)} + ${frx(X, b)} = ${n(c)}`)}`, x, `${mk('Gang alle ledd med fellesnevneren ' + L)}: ${coefStr(L / a, X)} + ${coefStr(L / b, X)} = ${n(c * L)}. Det gir ${coefStr(L / a + L / b, X)} = ${n(c * L)}, så ${X} = ${n(x)}.`); },
+  () => { const x0 = ri(-3, 6), y0 = ri(-3, 6); let a, b, c, d; do { a = ri(1, 4); b = nz(-3, 3); c = ri(1, 4); d = nz(-3, 3); } while (a * d - b * c === 0);
+    const e = a * x0 + b * y0, f = c * x0 + d * y0, pair = (p, q) => m(`(${n(p)}, ${n(q)})`);
+    return mc(`Hvilket tallpar (${X}, ${Y}) er løsningen av likningssettet?${sys(`${poly([[a, X], [b, Y]])} = ${n(e)}`, `${poly([[c, X], [d, Y]])} = ${n(f)}`)}`, pair(x0, y0), [pair(y0, x0), pair(x0, -y0), pair(-x0, y0), pair(x0 + 1, y0 - 1), pair(x0 - 1, y0 + 1), pair(x0 + 2, y0)],
+      `Sett inn ${X} = ${n(x0)} og ${Y} = ${n(y0)}: ${n(a)} · ${pn(x0)} + ${pn(b)} · ${pn(y0)} = ${n(e)} og ${n(c)} · ${pn(x0)} + ${pn(d)} · ${pn(y0)} = ${n(f)}. ${mk('Tallparet må passe i begge likningene')}. De andre parene passer ikke i begge.`); },
+  () => { const a = ri(2, 6), k = nz(-4, 6), b = ri(1, 12), op = pick(['<', '>', '≤', '≥']), c = b - a * k;
+    const o = opH(op), fo = opH(flip[op]);
+    return mc(`Løs ulikheten ${m(`${b} ${MI} ${coefStr(a, X)} ${o} ${n(c)}`)}`, m(`${X} ${fo} ${n(k)}`), [m(`${X} ${o} ${n(k)}`), m(`${X} ${fo} ${n(-k)}`), m(`${X} ${o} ${n(-k)}`)],
+      `Trekk fra ${b}: ${MI}${coefStr(a, X)} ${o} ${n(c - b)}. Del på ${MI}${a}. ${mk('Når du deler på et negativt tall, snur ulikhetstegnet')}: ${X} ${fo} ${n(k)}.`); },
+  () => { const a = ri(1, 9), b = ri(1, 9), t = ri(0, 2), eller = (p, q) => m(`${X} = ${n(p)} eller ${X} = ${n(q)}`);
+    if (t === 0) return mc(`Løs likningen ${m(`${X}(${X} ${MI} ${a}) = 0`)}`, eller(0, a), [m(`${X} = ${a}`), m(`${X} = 0`), eller(0, -a)], `${mk('Et produkt er null når minst én av faktorene er null')}. Enten er ${X} = 0, eller så er ${X} − ${a} = 0, altså ${X} = ${a}.`);
+    if (t === 1) return mc(`Løs likningen ${m(`(${X} ${MI} ${a})(${X} + ${b}) = 0`)}`, eller(a, -b), [eller(-a, b), eller(a, b), m(`${X} = ${n(a * b)}`)], `${mk('Produktregelen')}: ${X} − ${a} = 0 gir ${X} = ${a}, og ${X} + ${b} = 0 gir ${X} = ${n(-b)}.`);
+    const k = ri(2, 6);
+    return mc(`Løs likningen ${m(`(${X} ${MI} ${a})${sup(2)} = ${k * k}`)}`, eller(a + k, a - k), [m(`${X} = ${n(a + k)}`), eller(k - a, -k - a), eller(a + k * k, a - k * k)], `Ta kvadratroten: ${X} − ${a} = ${k} eller ${X} − ${a} = ${MI}${k}. ${mk('Husk den negative løsningen')}. Det gir ${X} = ${n(a + k)} eller ${X} = ${n(a - k)}.`); },
+  () => { const v = s => '<i>' + s + '</i>';
+    const c = pick([
+      [`${v('A')} = ${frx(v('g') + v('h'), 2)}`, v('h'), frx('2' + v('A'), v('g')), [frx(v('A'), '2' + v('g')), frx(v('g'), '2' + v('A')), `2${v('A')} ${MI} ${v('g')}`], `Gang med 2: 2${v('A')} = ${v('g')}${v('h')}. Del på ${v('g')}: ${v('h')} = ${frx('2' + v('A'), v('g'))}.`],
+      [`${v('v')} = ${frx(v('s'), v('t'))}`, v('t'), frx(v('s'), v('v')), [frx(v('v'), v('s')), v('s') + ' · ' + v('v'), `${v('s')} ${MI} ${v('v')}`], `Gang med ${v('t')}: ${v('v')}${v('t')} = ${v('s')}. Del på ${v('v')}: ${v('t')} = ${frx(v('s'), v('v'))}.`],
+      [`${v('O')} = 2π${v('r')}`, v('r'), frx(v('O'), '2π'), [`2π${v('O')}`, `${v('O')} ${MI} 2π`, frx('2π', v('O'))], `Del begge sider på 2π: ${v('r')} = ${frx(v('O'), '2π')}.`],
+      [`${Y} = ${v('a')}${X} + ${v('b')}`, X, frx(`${Y} ${MI} ${v('b')}`, v('a')), [`${frx(Y, v('a'))} ${MI} ${v('b')}`, frx(`${Y} + ${v('b')}`, v('a')), frx(`${Y} ${MI} ${v('a')}`, v('b'))], `Trekk fra ${v('b')}: ${Y} − ${v('b')} = ${v('a')}${X}. Del på ${v('a')}: ${X} = ${frx(`${Y} − ${v('b')}`, v('a'))}.`],
+      [`${v('V')} = π${v('r')}${sup(2)}${v('h')}`, v('h'), frx(v('V'), `π${v('r')}${sup(2)}`), [`${v('V')}π${v('r')}${sup(2)}`, frx(v('V'), `π${v('r')}`), frx(`π${v('r')}${sup(2)}`, v('V'))], `Del begge sider på π${v('r')}${sup(2)}: ${v('h')} = ${frx(v('V'), 'π' + v('r') + sup(2))}.`],
+      [`${v('F')} = 1,8${v('C')} + 32`, v('C'), frx(`${v('F')} ${MI} 32`, '1,8'), [`${frx(v('F'), '1,8')} ${MI} 32`, frx(`${v('F')} + 32`, '1,8'), `1,8(${v('F')} ${MI} 32)`], `Trekk fra 32: ${v('F')} − 32 = 1,8${v('C')}. Del på 1,8: ${v('C')} = ${frx(`${v('F')} − 32`, '1,8')}.`]
+    ]);
+    return mc(`Løs formelen ${m(c[0])} med hensyn på ${m(c[1])}.`, m(c[1] + ' = ' + c[2]), c[3].map(s => m(c[1] + ' = ' + s)), c[4] + ` ${mk('Gjør det samme på begge sider, akkurat som i en likning')}.`); },
+  () => { const t = ri(0, 3);
+    if (t === 0) { const k = ri(10, 40); return num(`Summen av tre hele tall som kommer etter hverandre, er ${3 * k}. Hva er det største av tallene?`, k + 1, `Kall det midterste tallet ${X}. Da er (${X} − 1) + ${X} + (${X} + 1) = ${3 * k}. ${mk('Det gir 3' + X + ' = ' + 3 * k)}, så ${X} = ${k}. Det største tallet er ${k + 1}.`); }
+    if (t === 1) { const kari = ri(6, 15), f = ri(2, 4); return num(`Ole er ${f} ganger så gammel som Kari. Til sammen er de ${kari * (f + 1)} år. Hvor gammel er Ole?`, kari * f, `Kall Karis alder ${X}. Da er Ole ${coefStr(f, X)}, og ${X} + ${coefStr(f, X)} = ${kari * (f + 1)}. ${mk(coefStr(f + 1, X) + ' = ' + kari * (f + 1))}, så ${X} = ${kari}. Ole er ${f} · ${kari} = ${kari * f} år.`, { unit: 'år' }); }
+    if (t === 2) { const b = ri(3, 12), d = ri(2, 6), P = 2 * (2 * b + d); return num(`Et rektangel har omkrets ${P} cm. Lengden er ${d} cm mer enn bredden. Hvor bredt er rektangelet?`, b, `Kall bredden ${X}. Da er lengden ${X} + ${d}, og omkretsen er 2${X} + 2(${X} + ${d}) = 4${X} + ${2 * d}. ${mk('4' + X + ' + ' + 2 * d + ' = ' + P)} gir 4${X} = ${P - 2 * d} og ${X} = ${b}.`, { unit: 'cm' }); }
+    const v = ri(1, 9), T = 800 + 40 * v;
+    return num(`En voksenbillett koster 120 kr og en barnebillett 80 kr. Ti billetter kostet til sammen ${n(T)} kr. Hvor mange voksenbilletter ble kjøpt?`, v, `Kall antall voksne ${X}. Da er antall barn 10 − ${X}, og 120${X} + 80(10 − ${X}) = ${n(T)}. ${mk('Det gir 40' + X + ' + 800 = ' + n(T))}, altså 40${X} = ${40 * v} og ${X} = ${v}.`); }
+]
+});
+
+/* ================= FUNKSJONER ================= */
+topic('funksjoner', 'Funksjoner', {
+lett: [
+  () => { const a = nz(-5, 5), b = nz(-9, 9), rev = Math.random() < .4, askA = Math.random() < .6, expr = rev ? poly([[b, ''], [a, X]]) : poly([[a, X], [b, '']]);
+    return num(`Hva er ${askA ? 'stigningstallet' : 'konstantleddet'} til ${fx(expr)}?`, askA ? a : b, `I ${m('<i>f</i>(' + X + ') = <i>a</i>' + X + ' + <i>b</i>')} er ${mk('a stigningstallet')}, tallet som står foran ${X} med fortegnet sitt. <i>b</i> er konstantleddet. Her er stigningstallet ${n(a)} og konstantleddet ${n(b)}.${rev ? ' Rekkefølgen på leddene spiller ingen rolle.' : ''}`); },
+  () => { const a = nz(-4, 5), b = ri(-8, 8), k = ri(-3, 5);
+    return num(`Gitt ${fx(poly([[a, X], [b, '']]))}. Regn ut ${m('<i>f</i>(' + n(k) + ')')}.`, a * k + b, `${mk('Bytt ut ' + X + ' med ' + n(k))}: ${n(a)} · ${pn(k)}${pm(b)} = ${n(a * k)}${pm(b)} = ${n(a * k + b)}.`); },
+  () => { const a = nz(-3, 3), b = ri(-4, 4), askB = Math.random() < .5;
+    return num(askB ? `Hvor skjærer linja ${Y}-aksen? Svar med ${Y}-verdien.` : 'Hva er stigningstallet til linja?', askB ? b : a, askB ? `Linja krysser ${Y}-aksen der ${X} = 0. Du leser av ${Y} = ${n(b)}. ${mk('Dette er konstantleddet')}.` : `Start i punktet (0, ${n(b)}) og gå én rute til høyre. Linja går ${a > 0 ? 'opp' : 'ned'} ${Math.abs(a)}. ${mk('Stigningstallet er hvor mye linja stiger for hver rute til høyre')}: ${n(a)}.`, { fig: graphFig([x => a * x + b], { pts: [[0, b], [1, a + b]] }) }); },
+  () => { const a = Math.random() < .15 ? 0 : nz(-5, 5), b = ri(-6, 6), rev = Math.random() < .4, expr = a === 0 ? n(b) : rev ? poly([[b, ''], [a, X]]) : poly([[a, X], [b, '']]), c = a > 0 ? 'Stigende' : a < 0 ? 'Synkende' : 'Konstant';
+    return choice(`Er grafen til ${fx(expr)} stigende, synkende eller konstant?`, ['Stigende', 'Synkende', 'Konstant'], c, a === 0 ? `Det finnes ikke noe ${X}-ledd, så stigningstallet er 0. Grafen er en vannrett linje.` : `Stigningstallet er ${n(a)}. ${mk(a > 0 ? 'Positivt stigningstall gir stigende graf' : 'Negativt stigningstall gir synkende graf')}.`); },
+  () => { const a = nz(-4, 5), b = ri(-5, 8), xs = [0, 1, 2, 3];
+    return num(`Tabellen viser verdier for en lineær funksjon. Hva er stigningstallet?${tbl([[X, ...xs.map(n)], [Y, ...xs.map(x => n(a * x + b))]])}`, a, `Når ${X} øker med 1, endres ${Y} med ${n(a)} hver gang. ${mk('Endringen i ' + Y + ' når ' + X + ' øker med 1, er stigningstallet')}.`); }
+],
+middels: [
+  () => { const a = pick([-3, -2, -1, 1, 2, 3, 0.5, -0.5, 1.5]), dx = Number.isInteger(a) ? pick([1, 2, 3]) : pick([2, 4]), x1 = ri(-4, 1), y1 = ri(-4, 4), x2 = x1 + dx, y2 = y1 + a * dx;
+    return num(`En rett linje går gjennom ${m(`(${n(x1)}, ${n(y1)})`)} og ${m(`(${n(x2)}, ${n(y2)})`)}. Hva er stigningstallet?`, a, `${mk('Stigningstall = endring i ' + Y + ' delt på endring i ' + X)}: ${frx(`${n(y2)} − ${pn(y1)}`, `${n(x2)} − ${pn(x1)}`)} = ${frx(n(y2 - y1), n(dx))} = ${fr(F(a * 2, 2))}.`, { frac: true, show: fr(F(a * 2, 2)) }); },
+  () => { let a, b; do { a = nz(-3, 3); b = nz(-4, 4); } while (Math.abs(a) === Math.abs(b));
+    const e = (p, q) => m(`${Y} = ${poly([[p, X], [q, '']])}`);
+    return mc('Hvilket funksjonsuttrykk passer til linja?', e(a, b), [e(b, a), e(-a, b), e(a, -b)], `Linja skjærer ${Y}-aksen i ${n(b)}, så konstantleddet er ${n(b)}. Går du én rute til høyre, går linja ${a > 0 ? 'opp' : 'ned'} ${Math.abs(a)}, så stigningstallet er ${n(a)}. ${mk('Les av konstantleddet først, deretter stigningstallet')}.`, { fig: graphFig([x => a * x + b], { pts: [[0, b]] }) }); },
+  () => { const a = nz(-5, 5), r = nz(-5, 6), b = -a * r;
+    return num(`For hvilken ${X}-verdi er ${fx(poly([[a, X], [b, '']]))} lik null?`, r, `Løs ${poly([[a, X], [b, '']])} = 0: ${poly([[a, X]])} = ${n(-b)}, så ${X} = ${frx(n(-b), n(a))} = ${n(r)}. ${mk('Dette er nullpunktet')}, der grafen krysser ${X}-aksen.`); },
+  () => { let a1, a2; do { a1 = nz(-4, 4); a2 = nz(-4, 4); } while (a1 === a2); const x0 = ri(-4, 5), b1 = ri(-6, 6), b2 = (a1 - a2) * x0 + b1, y0 = a1 * x0 + b1, askX = Math.random() < .6;
+    return num(`Linjene ${fx(poly([[a1, X], [b1, '']]))} og ${m('<i>g</i>(' + X + ') = ' + poly([[a2, X], [b2, '']]))} skjærer hverandre. Hva er ${askX ? X : Y}-koordinaten til skjæringspunktet?`, askX ? x0 : y0, `${mk('Sett uttrykkene like hverandre')}: ${poly([[a1, X], [b1, '']])} = ${poly([[a2, X], [b2, '']])}. Det gir ${poly([[a1 - a2, X]])} = ${n(b2 - b1)}, så ${X} = ${n(x0)}. Sett inn: ${Y} = ${n(a1)} · ${pn(x0)}${pm(b1)} = ${n(y0)}.`); },
+  () => { const t = ri(0, 2);
+    if (t === 0) { const k = pick([12, 18, 24, 36, 48, 60]), divs = []; for (let i = 2; i <= k / 2; i++) if (k % i === 0) divs.push(i); const [x1, x2] = shuffle(divs);
+      return num(`${Y} er omvendt proporsjonal med ${X}. Når ${m(X + ' = ' + x1)} er ${m(Y + ' = ' + k / x1)}. Hva er ${Y} når ${m(X + ' = ' + x2)}?`, k / x2, `${mk('Omvendt proporsjonal betyr at ' + X + ' · ' + Y + ' er konstant')}: ${x1} · ${k / x1} = ${k}. Da er ${Y} = ${k} : ${x2} = ${k / x2}.`); }
+    if (t === 1) { const k = ri(2, 9), x1 = ri(2, 6), x2 = ri(3, 10);
+      return num(`${Y} er proporsjonal med ${X}. Når ${m(X + ' = ' + x1)} er ${m(Y + ' = ' + k * x1)}. Hva er ${Y} når ${m(X + ' = ' + x2)}?`, k * x2, `${mk('Proporsjonal betyr at ' + Y + ' : ' + X + ' er konstant')}: ${k * x1} : ${x1} = ${k}. Da er ${Y} = ${k} · ${x2} = ${k * x2}.`); }
+    const k = ri(2, 6);
+    return mc(`Hvilken funksjon viser at ${Y} er proporsjonal med ${X}?`, m(`${Y} = ${k}${X}`), [m(`${Y} = ${k}${X} + ${ri(1, 5)}`), m(`${Y} = ${frx(k, X)}`), m(`${Y} = ${X2}`)], `Proporsjonale størrelser har formen ${Y} = <i>k</i>${X}. ${mk('Grafen er en rett linje gjennom origo')}. ${k}${X} + et tall går ikke gjennom origo.`); },
+  () => { const c = pick([
+      { s: (a, b) => `En taxitur koster ${m('<i>P</i>(' + X + ') = ' + a + X + ' + ' + b)} kroner, der ${X} er antall kilometer.`, a: ri(12, 25), b: pick([50, 60, 75, 90]), ta: 'Prisen per kilometer', tb: 'Startprisen, som du betaler uansett', other: ['Antall kilometer', 'Prisen for hele turen'] },
+      { s: (a, b) => `Et mobilabonnement koster ${m('<i>K</i>(' + X + ') = ' + a + X + ' + ' + b)} kroner per måned, der ${X} er antall GB.`, a: pick([5, 10, 15]), b: pick([99, 149, 199]), ta: 'Prisen per GB', tb: 'Fastprisen per måned', other: ['Antall GB', 'Prisen for et helt år'] },
+      { s: (a, b) => `Et basseng fylles med vann. Vannhøyden er ${m('<i>h</i>(<i>t</i>) = ' + a + '<i>t</i> + ' + b)} cm, der <i>t</i> er antall minutter.`, a: pick([2, 3, 4]), b: pick([20, 30, 40]), ta: 'Hvor mange centimeter vannet stiger per minutt', tb: 'Vannhøyden da målingene startet', other: ['Antall minutter', 'Hvor høyt bassenget er'] }
+    ]), askA = Math.random() < .5;
+    return mc(`${c.s(c.a, c.b)} Hva betyr tallet ${askA ? c.a : c.b}?`, askA ? c.ta : c.tb, [askA ? c.tb : c.ta, ...c.other], `${mk('Stigningstallet er det som kommer til for hver enhet')}, her ${c.a}. Konstantleddet ${c.b} er verdien når variabelen er 0.`); }
+],
+vanskelig: [
+  () => { const a = nz(-4, 4), b = ri(-6, 6); let x1, x2; do { x1 = ri(-3, 3); x2 = ri(-2, 5); } while (x1 === x2);
+    const y1 = a * x1 + b, y2 = a * x2 + b, e = (p, q) => m(`${Y} = ${poly([[p, X], [q, '']])}`);
+    return mc(`Hvilken linje går gjennom ${m(`(${n(x1)}, ${n(y1)})`)} og ${m(`(${n(x2)}, ${n(y2)})`)}?`, e(a, b), [e(a, y1), e(-a, b), e(a, b + a), e(b === 0 ? 1 : b, a)],
+      `Stigningstallet er ${frx(`${n(y2)} − ${pn(y1)}`, `${n(x2)} − ${pn(x1)}`)} = ${n(a)}. Sett inn ett punkt i ${Y} = ${n(a)}${X} + <i>b</i>: ${n(y1)} = ${n(a)} · ${pn(x1)} + <i>b</i>, så <i>b</i> = ${n(b)}. ${mk('Kontroller med det andre punktet')}.`); },
+  () => { const a = nz(-4, 4), c = nz(-5, 5), p = nz(-3, 3), q = ri(-6, 6), b = q - a * p, e = (s, t) => m(`${Y} = ${poly([[s, X], [t, '']])}`);
+    return mc(`Hvilken linje er parallell med ${e(a, c)} og går gjennom ${m(`(${n(p)}, ${n(q)})`)}?`, e(a, b), [e(a, q), e(-a, b), e(a, c), e(b === 0 ? 1 : b, a)],
+      `${mk('Parallelle linjer har samme stigningstall')}, altså ${n(a)}. Sett inn punktet: ${n(q)} = ${n(a)} · ${pn(p)} + <i>b</i>, så <i>b</i> = ${n(b)}.`); },
+  () => { if (Math.random() < .5) { const p = ri(-5, 5), q = ri(-6, 6), k = ri(1, 4), val = k * k - p * k + q;
+      return num(`Gitt ${fx(poly([[1, X2], [p, X], [q, '']]))}. Regn ut ${m('<i>f</i>(' + MI + k + ')')}.`, val, `Sett inn ${MI}${k} med parentes: (${MI}${k})${sup(2)}${p ? (p < 0 ? ' − ' + n(-p) : ' + ' + n(p)) + ' · (' + MI + k + ')' : ''}${q ? pm(q) : ''} = ${k * k}${p ? pm(-p * k) : ''}${q ? pm(q) : ''} = ${n(val)}. ${mk('(' + MI + k + ')² er positivt')}.`); }
+    const h = nz(-4, 4), v = ri(-5, 5), pt = (s, t) => m(`(${n(s)}, ${n(t)})`);
+    return mc(`Hvor ligger bunnpunktet til ${fx(`(${X}${pm(-h)})${sup(2)}${v ? pm(v) : ''}`)}?`, pt(h, v), [pt(-h, v), pt(v, h), pt(h, -v)],
+      `(${X}${pm(-h)})${sup(2)} er aldri negativt, og er minst (lik 0) når ${X} = ${n(h)}. Da er <i>f</i>(${n(h)}) = ${n(v)}. ${mk('Fortegnet inni parentesen er motsatt av ' + X + '-verdien til bunnpunktet')}.`); },
+  () => { const S = pick([500, 1000, 2000, 5000, 10000]), p = pick([2, 3, 4, 5, 8, 10, 12, 15, 20, 25]), up = Math.random() < .55, g = up ? 1 + p / 100 : 1 - p / 100, gw = up ? 1 - p / 100 : 1 + p / 100, e = s => m('<i>V</i>(' + X + ') = ' + s);
+    return mc(`En verdi er ${n(S)} kr og ${up ? 'øker' : 'synker'} med ${p} % hvert år. Hvilken funksjon gir verdien etter ${X} år?`, e(`${n(S)} · ${n(g)}${sup(X)}`), [e(`${n(S)} · ${n(gw)}${sup(X)}`), e(`${n(S)} · ${n(p / 100)}${sup(X)}`), e(`${n(S)}${up ? ' + ' : ' ' + MI + ' '}${n(S * p / 100)}${X}`)],
+      `${mk('Å ' + (up ? 'øke' : 'redusere') + ' med ' + p + ' % betyr å gange med ' + n(g))} hvert år. Etter ${X} år har du ganget med ${n(g)} ${X} ganger, altså ${n(g)}${sup(X)}. Den lineære funksjonen ville endret verdien like mye hvert år, og det stemmer ikke med prosentvis vekst.`); },
+  () => { const k = pick([2, 4, 6]), c = ri(-3, 1), a = nz(-2, 2), b = ri(-2, 2), base = pick([2, 0.5]);
+    const fam = [
+      { e: `${Y} = ${poly([[a, X], [b, '']])}`, f: x => a * x + b, w: 'en rett linje' },
+      { e: `${Y} = ${poly([[1, X2], [c, '']])}`, f: x => x * x + c, w: `en parabel med bunnpunkt i (0, ${n(c)})` },
+      { e: `${Y} = ${n(base)}${sup(X)}`, f: x => Math.pow(base, x), w: base > 1 ? 'en kurve som vokser raskere og raskere og går gjennom (0, 1)' : 'en kurve som synker, flater ut mot ' + X + '-aksen og går gjennom (0, 1)' },
+      { e: `${Y} = ${frx(k, X)}`, f: x => k / x, w: 'to grener som aldri krysser aksene' }
+    ];
+    const i = ri(0, 3);
+    return mc('Hvilket uttrykk passer til grafen?', m(fam[i].e), fam.filter((_, j) => j !== i).map(f => m(f.e)), `Grafen er ${fam[i].w}. ${mk(['Lineære funksjoner gir rette linjer', 'Andregradsfunksjoner gir parabler', 'Eksponentialfunksjoner går gjennom (0, 1) og blir aldri negative', 'Omvendt proporsjonale funksjoner er ikke definert for x = 0'][i])}.`, { fig: graphFig([fam[i].f]) }); },
+  () => { const a = pick([1, 2, 3, -1, -2]), h = ri(1, 4), v = ri(-9, 9), val = a * h * h + v, pre = a === 1 ? '' : a === -1 ? MI : n(a);
+    return num(`Hvor skjærer grafen til ${fx(`${pre}(${X} ${MI} ${h})${sup(2)}${pm(v)}`)} ${Y}-aksen? Svar med ${Y}-verdien.`, val, `Grafen skjærer ${Y}-aksen der ${X} = 0: <i>f</i>(0) = ${pre}(0 − ${h})${sup(2)}${pm(v)} = ${a === 1 ? '' : n(a) + ' · '}${h * h}${pm(v)} = ${n(val)}. ${mk('(0 − ' + h + ')² = ' + h * h)}, ikke ${MI}${h * h}.`); }
+]
+});
+
+/* ================= GEOMETRI ================= */
+topic('geometri', 'Geometri', {
+lett: [
+  () => { const [a, b, c] = pick(TRIPLES.slice(0, 6)), sw = Math.random() < .5, [p, q] = sw ? [b, a] : [a, b];
+    return num('Finn lengden av hypotenusen.', c, `${mk('Pytagoras: hypotenus² = katet² + katet²')}. ${p}${sup(2)} + ${q}${sup(2)} = ${p * p} + ${q * q} = ${c * c}. Hypotenusen er ${rt(c * c)} = ${c} cm.`, { unit: 'cm', fig: triFig([p + ' cm', q + ' cm', '?']) }); },
+  () => { const [a, b, c] = pick(TRIPLES.slice(0, 6)), sw = Math.random() < .5, known = sw ? a : b, ans = sw ? b : a;
+    return num('Finn lengden av den ukjente kateten.', ans, `Hypotenusen er ${c} cm. ${mk('Katet² = hypotenus² − katet²')}: ${c}${sup(2)} − ${known}${sup(2)} = ${c * c} − ${known * known} = ${ans * ans}. Kateten er ${rt(ans * ans)} = ${ans} cm.`, { unit: 'cm', fig: triFig(Math.random() < .5 ? [known + ' cm', '?', c + ' cm'] : ['?', known + ' cm', c + ' cm']) }); },
+  () => { const L = shuffle(['a', 'b', 'c']);
+    return choice('Hvilken side er hypotenusen i den rettvinklede trekanten?', ['a', 'b', 'c'], L[2], `${mk('Hypotenusen ligger rett overfor den rette vinkelen')} og er alltid den lengste siden. Her er det side ${L[2]}. Hypotenusen heter ikke alltid c.`, { fig: triFig(L) }); },
+  () => { const A = ri(25, 100), B = ri(20, 155 - A);
+    return num(`To av vinklene i en trekant er ${A}° og ${B}°. Hvor stor er den tredje vinkelen?`, 180 - A - B, `${mk('Vinkelsummen i en trekant er 180°')}: 180° − ${A}° − ${B}° = ${180 - A - B}°.`, { unit: '°' }); },
+  () => { const t = ri(0, 2);
+    if (t === 0) { const g = ri(2, 12) * 2, h = ri(2, 10); return num(`En trekant har grunnlinje ${g} cm og høyde ${h} cm. Hva er arealet?`, g * h / 2, `${mk('Areal av trekant = grunnlinje · høyde : 2')}: ${g} · ${h} : 2 = ${g * h / 2} cm². Glemmer du å dele på 2, får du arealet av et rektangel.`, { unit: 'cm²' }); }
+    const l = ri(3, 12), b = ri(2, 9);
+    if (t === 1) return num(`Et rektangel er ${l} cm langt og ${b} cm bredt. Hva er arealet?`, l * b, `${mk('Areal = lengde · bredde')} = ${l} · ${b} = ${l * b} cm².`, { unit: 'cm²' });
+    return num(`Et rektangel er ${l} cm langt og ${b} cm bredt. Hva er omkretsen?`, 2 * (l + b), `${mk('Omkrets er lengden rundt hele figuren')}: ${l} + ${b} + ${l} + ${b} = ${2 * (l + b)} cm. Ikke bland med arealet, som er ${l * b} cm².`, { unit: 'cm' }); }
+],
+middels: [
+  () => { const [a, b, c] = pick(TRIPLES), ok = Math.random() < .5, cc = ok ? c : c + pick([-1, 1]);
+    return tf(`En trekant har sider på ${a} cm, ${b} cm og ${cc} cm. Er trekanten rettvinklet?`, ok, `${mk('Sjekk om de to korteste sidene i annen til sammen blir den lengste i annen')}: ${a}${sup(2)} + ${b}${sup(2)} = ${a * a + b * b} og ${cc}${sup(2)} = ${cc * cc}. ${ok ? 'Det stemmer, så trekanten er rettvinklet.' : 'Det er ikke likt, så trekanten er ikke rettvinklet.'}`); },
+  () => { const r = ri(2, 10), area = Math.random() < .5, d = Math.random() < .3, given = d ? `diameter ${2 * r} cm` : `radius ${r} cm`;
+    if (area) return mc(`En sirkel har ${given}. Hva er arealet?`, m(pi(r * r) + ' cm²'), [m(pi(2 * r) + ' cm²'), m(pi(4 * r * r) + ' cm²'), m(pi(r) + ' cm²')], `${d ? `Radius er halve diameteren: ${r} cm. ` : ''}${mk('A = πr²')} = π · ${r}${sup(2)} = ${pi(r * r)} cm².`);
+    return mc(`En sirkel har ${given}. Hva er omkretsen?`, m(pi(2 * r) + ' cm'), [m(pi(r * r) + ' cm'), m(pi(r) + ' cm'), m(pi(4 * r) + ' cm')], `${d ? `Radius er ${r} cm. ` : ''}${mk('O = 2πr')} = 2 · π · ${r} = ${pi(2 * r)} cm.`); },
+  () => { const k = pick([2, 3, 1.5, 2.5]), a = ri(2, 6) * 2, b = ri(2, 6) * 2;
+    return num(`Trekantene er formlike. Finn lengden ${m(X)}. Figuren er ikke tegnet i målestokk.`, k * b, `${mk('I formlike trekanter er forholdet mellom samsvarende sider likt')}. Forholdet er ${frx(n(k * a), a)} = ${n(k)}. Da er ${X} = ${n(k)} · ${b} = ${n(k * b)} cm.`, { unit: 'cm', fig: simFig([a + ' cm', b + ' cm'], [n(k * a) + ' cm', 'x']) }); },
+  () => { const c = pick([[50000, 4, 2, 'km'], [50000, 6, 3, 'km'], [25000, 8, 2, 'km'], [25000, 4, 1, 'km'], [100000, 3, 3, 'km'], [10000, 5, 500, 'm'], [200, 4, 8, 'm'], [50, 6, 3, 'm'], [20000, 5, 1, 'km']]);
+    return num(`${c[0] <= 200 ? 'En tegning' : 'Et kart'} har målestokk ${m('1 : ' + n(c[0]))}. To punkter ligger ${c[1]} cm fra hverandre ${c[0] <= 200 ? 'på tegningen' : 'på kartet'}. Hvor langt er det i virkeligheten?`, c[2], `${mk('1 cm på ' + (c[0] <= 200 ? 'tegningen' : 'kartet') + ' er ' + n(c[0]) + ' cm i virkeligheten')}. ${c[1]} · ${n(c[0])} cm = ${n(c[1] * c[0])} cm = ${n(c[2])} ${c[3]}.`, { unit: c[3] }); },
+  () => { const t = ri(0, 2);
+    if (t === 0) { const top = ri(10, 70) * 2; return num(`En likebeint trekant har toppvinkel ${top}°. Hvor stor er hver av grunnvinklene?`, (180 - top) / 2, `${mk('Grunnvinklene i en likebeint trekant er like store')}: (180° − ${top}°) : 2 = ${(180 - top) / 2}°.`, { unit: '°' }); }
+    if (t === 1) { const v = ri(20, 160); return num(`To vinkler ligger inntil hverandre på en rett linje. Den ene er ${v}°. Hvor stor er den andre?`, 180 - v, `${mk('Nabovinkler er til sammen 180°')}: 180° − ${v}° = ${180 - v}°.`, { unit: '°' }); }
+    const A = ri(60, 120), B = ri(60, 120), C = ri(60, 110);
+    return num(`Tre av vinklene i en firkant er ${A}°, ${B}° og ${C}°. Hvor stor er den fjerde?`, 360 - A - B - C, `${mk('Vinkelsummen i en firkant er 360°')}: 360° − ${A}° − ${B}° − ${C}° = ${360 - A - B - C}°.`, { unit: '°' }); },
+  () => { const W = ri(8, 12), H = ri(6, 10), w = ri(3, Math.floor(W / 2)), h = ri(2, Math.floor(H / 2)), fig = lFig(W, H, w, h);
+    if (Math.random() < .5) return num(`Figuren er et rektangel på ${W} cm × ${H} cm der et hjørne på ${w} cm × ${h} cm er fjernet. Hva er arealet?`, W * H - w * h, `Regn ut hele rektangelet og trekk fra hjørnet: ${W} · ${H} − ${w} · ${h} = ${W * H} − ${w * h} = ${W * H - w * h} cm².`, { unit: 'cm²', fig });
+    return num(`Figuren er et rektangel på ${W} cm × ${H} cm der et hjørne på ${w} cm × ${h} cm er fjernet. Hva er omkretsen?`, 2 * (W + H), `${mk('Omkretsen blir den samme som for hele rektangelet')}: de to nye kantene er like lange som de to som ble borte. 2 · (${W} + ${H}) = ${2 * (W + H)} cm.`, { unit: 'cm', fig }); }
+],
+vanskelig: [
+  () => { const [s, h, l] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10], [4, 3, 5], [9, 12, 15], [12, 5, 13]]);
+    return num(`En likebeint trekant har grunnlinje ${2 * s} cm, og de to like sidene er ${l} cm. Hva er arealet?`, s * h, `Høyden deler trekanten i to rettvinklede trekanter med hypotenus ${l} cm og katet ${s} cm. ${mk('Pytagoras gir høyden')}: ${rt(`${l}${sup(2)} − ${s}${sup(2)}`)} = ${rt(l * l - s * s)} = ${h} cm. Arealet er ${2 * s} · ${h} : 2 = ${s * h} cm².`, { unit: 'cm²' }); },
+  () => { let a, b; do { a = ri(1, 6); b = ri(1, 6); } while (Number.isInteger(Math.sqrt(a * a + b * b)) || Math.max(a, b) < 2);
+    if (Math.random() < .6) return mc(`Katetene i en rettvinklet trekant er ${a} cm og ${b} cm. Hvor lang er hypotenusen?`, m(rt(a * a + b * b) + ' cm'), [m(n(a + b) + ' cm'), m(rtv(a + b) + ' cm'), m(n(a * a + b * b) + ' cm')],
+      `${a}${sup(2)} + ${b}${sup(2)} = ${a * a + b * b}, så hypotenusen er ${rt(a * a + b * b)} cm. ${mk('Roten av en sum er ikke summen av røttene')}, så svaret er ikke ${a + b} cm.`);
+    const k = Math.min(a, b), c = Math.max(a, b) + ri(1, 3);
+    return mc(`I en rettvinklet trekant er hypotenusen ${c} cm og den ene kateten ${k} cm. Hvor lang er den andre kateten?`, m(rtv(c * c - k * k) + ' cm'), [m(n(c - k) + ' cm'), m(rtv(c * c + k * k) + ' cm'), m(n(c * c - k * k) + ' cm')],
+      `${mk('Trekk fra når du skal finne en katet')}: ${c}${sup(2)} − ${k}${sup(2)} = ${c * c - k * k}, så kateten er ${rtv(c * c - k * k)} cm.`); },
+  () => { const k = pick([2, 3, 4, 10]), vol = Math.random() < .4;
+    return mc(vol ? `Alle sidene i en eske blir ${k} ganger så lange. Hvor mange ganger større blir volumet?` : `Alle sidene i et rektangel blir ${k} ganger så lange. Hvor mange ganger større blir arealet?`, n(vol ? k ** 3 : k * k), [n(k), n(2 * k), n(vol ? k * k : k ** 3)],
+      vol ? `${mk('Volumet blir k³ ganger større')}: lengde, bredde og høyde blir alle ${k} ganger større, så ${k} · ${k} · ${k} = ${k ** 3}.` : `${mk('Arealet blir k² ganger større')}: både lengden og bredden blir ${k} ganger større, så ${k} · ${k} = ${k * k}.`); },
+  () => { const s = ri(2, 9), t = ri(0, 2);
+    if (t === 0) return mc(`En rettvinklet trekant har to like lange kateter på ${s} cm. Hvor lang er hypotenusen?`, m(s + rt(2) + ' cm'), [m(2 * s + ' cm'), m(s + rt(3) + ' cm'), m(s * s + ' cm')], `${s}${sup(2)} + ${s}${sup(2)} = ${2 * s * s} = ${s * s} · 2. ${rt(`${s * s} · 2`)} = ${s}${rt(2)}. ${mk('I en 45°-45°-90°-trekant er hypotenusen katet · √2')}.`);
+    if (t === 1) return num(`I en trekant er vinklene 30°, 60° og 90°. Hypotenusen er ${2 * s} cm. Hvor lang er den korteste kateten?`, s, `Trekanten er en halv likesidet trekant. ${mk('Den korteste kateten er halvparten av hypotenusen')}: ${2 * s} : 2 = ${s} cm.`, { unit: 'cm' });
+    return mc(`I en trekant er vinklene 30°, 60° og 90°. Den korteste kateten er ${s} cm. Hvor lang er den lengste kateten?`, m(s + rt(3) + ' cm'), [m(s + rt(2) + ' cm'), m(2 * s + ' cm'), m(3 * s + ' cm')], `Hypotenusen er dobbelt så lang som den korteste kateten: ${2 * s} cm. ${mk('Pytagoras')}: ${2 * s}${sup(2)} − ${s}${sup(2)} = ${3 * s * s} = ${s * s} · 3, så kateten er ${s}${rt(3)} cm.`); },
+  () => { const c = pick([[90, 'en kvart sirkel', 4], [180, 'en halv sirkel', 2], [120, 'en tredjedels sirkel', 3]]); let r; do { r = ri(2, 10); } while ((r * r) % c[2]);
+    return mc(`Hva er arealet av ${c[1]} med radius ${r} cm?`, m(pi(r * r / c[2]) + ' cm²'), [m(pi(r * r) + ' cm²'), m(pi(2 * r) + ' cm²'), m(pi(r * r / (c[2] === 2 ? 4 : 2)) + ' cm²')],
+      `Hele sirkelen har areal π · ${r}${sup(2)} = ${pi(r * r)} cm². ${mk(c[0] + '° er ' + ['', '', 'halvparten', 'en tredjedel', 'en firedel'][c[2]] + ' av 360°')}, så arealet er ${pi(r * r)} : ${c[2]} = ${pi(r * r / c[2])} cm².`); },
+  () => { const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]), sw = Math.random() < .5, foot = sw ? a : b, hgt = sw ? b : a;
+    return num(`En ${c} m lang stige står lent mot en vegg. Foten av stigen står ${foot} m fra veggen. Hvor høyt opp på veggen når stigen?`, hgt, `Stigen, veggen og bakken danner en rettvinklet trekant, og ${mk('stigen er hypotenusen')}. ${c}${sup(2)} − ${foot}${sup(2)} = ${c * c - foot * foot}, og ${rt(c * c - foot * foot)} = ${hgt} m.`, { unit: 'm' }); }
+]
+});
+
+/* ================= MÅLING OG ENHETER ================= */
+topic('maaling', 'Måling og volum', {
+lett: [
+  () => { const c = pick([['m', 'cm', 100, [2, 3.5, 0.8, 1.25, 4]], ['km', 'm', 1000, [2, 3.5, 0.6, 1.2]], ['cm', 'mm', 10, [4, 7.5, 12, 0.5]], ['m', 'mm', 1000, [1.5, 2, 0.3]], ['cm', 'm', 0.01, [250, 80, 1200, 45]], ['mm', 'cm', 0.1, [45, 120, 8]], ['m', 'km', 0.001, [2500, 800, 12000]]]), v = pick(c[3]), ans = v * c[2];
+    return num(`Gjør om ${n(v)} ${c[0]} til ${c[1]}.`, ans, `${mk(c[2] >= 1 ? `1 ${c[0]} = ${n(c[2])} ${c[1]}` : `1 ${c[1]} = ${n(1 / c[2])} ${c[0]}`)}. ${c[2] >= 1 ? 'Gang med ' + n(c[2]) : 'Del på ' + n(1 / c[2])}: ${n(v)} ${c[0]} = ${n(ans)} ${c[1]}.`, { unit: c[1] }); },
+  () => { const c = pick([[1.5, 90], [0.25, 15], [2.5, 150], [0.75, 45], [1.25, 75], [0.5, 30], [3.5, 210], [0.1, 6]]);
+    if (Math.random() < .5) return num(`Hvor mange minutter er ${n(c[0])} timer?`, c[1], `${mk('1 time = 60 minutter')}, ikke 100. ${n(c[0])} · 60 = ${c[1]} minutter.`, { unit: 'min' });
+    return num(`Hvor mange timer er ${c[1]} minutter? Svar med desimaltall.`, c[0], `${mk('Del på 60')}: ${c[1]} : 60 = ${n(c[0])} timer.`, { unit: 'timer' }); },
+  () => { const l = ri(2, 10), b = ri(2, 6), h = ri(2, 5); return num(`En eske er ${l} cm lang, ${b} cm bred og ${h} cm høy. Hva er volumet?`, l * b * h, `${mk('Volum = lengde · bredde · høyde')} = ${l} · ${b} · ${h} = ${l * b * h} cm³.`, { unit: 'cm³' }); },
+  () => { const c = pick([[2.5, 'L', 'dL', 25], [1.5, 'L', 'mL', 1500], [300, 'mL', 'dL', 3], [4, 'dL', 'L', 0.4], [0.75, 'L', 'cL', 75], [50, 'cL', 'L', 0.5], [2, 'L', 'dL', 20], [250, 'mL', 'L', 0.25]]);
+    return num(`Gjør om ${n(c[0])} ${c[1]} til ${c[2]}.`, c[3], `${mk('1 L = 10 dL = 100 cL = 1000 mL')}. Derfor er ${n(c[0])} ${c[1]} = ${n(c[3])} ${c[2]}.`, { unit: c[2] }); },
+  () => { const c = pick([[2.5, 'kg', 'g', 2500], [750, 'g', 'kg', 0.75], [3, 'tonn', 'kg', 3000], [1500, 'kg', 'tonn', 1.5], [0.2, 'kg', 'g', 200], [40, 'g', 'kg', 0.04]]);
+    return num(`Gjør om ${n(c[0])} ${c[1]} til ${c[2]}.`, c[3], `${mk('1 kg = 1000 g og 1 tonn = 1000 kg')}. Derfor er ${n(c[0])} ${c[1]} = ${n(c[3])} ${c[2]}.`, { unit: c[2] }); }
+],
+middels: [
+  () => { const c = pick([[3, 'm²', 'dm²', 100], [2, 'm²', 'cm²', 10000], [5, 'cm²', 'mm²', 100], [450, 'dm²', 'm²', 0.01], [1.5, 'm²', 'dm²', 100], [20000, 'cm²', 'm²', 0.0001], [2, 'km²', 'm²', 1000000]]), ans = Math.round(c[0] * c[3] * 1e6) / 1e6;
+    return num(`Gjør om ${n(c[0])} ${c[1]} til ${c[2]}.`, ans, `${mk('For arealenheter er det 100 mellom hvert trinn')}, fordi 10 · 10 = 100. For eksempel er 1 m² = 100 cm · 100 cm = 10 000 cm². Svaret er ${n(ans)} ${c[2]}.`, { unit: c[2] }); },
+  () => { const c = pick([[2, 'm³', 'L', 1000], [3, 'dm³', 'cm³', 1000], [1.5, 'L', 'cm³', 1000], [250, 'cm³', 'mL', 1], [0.5, 'm³', 'dm³', 1000], [4000, 'cm³', 'L', 0.001], [2.5, 'm³', 'L', 1000]]), ans = Math.round(c[0] * c[3] * 1e6) / 1e6;
+    return num(`Gjør om ${n(c[0])} ${c[1]} til ${c[2]}.`, ans, `${mk('1 dm³ = 1 L, 1 cm³ = 1 mL og 1 m³ = 1000 L')}. For volumenheter er det 1000 mellom hvert trinn. Svaret er ${n(ans)} ${c[2]}.`, { unit: c[2] }); },
+  () => { const t = ri(0, 2), c = pick([[80, 2.5, 200], [60, 1.5, 90], [90, 2, 180], [50, 0.5, 25], [100, 1.25, 125], [70, 3, 210], [120, 0.75, 90]]);
+    if (t === 0) return num(`En bil kjører med farten ${c[0]} km/h i ${n(c[1])} timer. Hvor langt kjører den?`, c[2], `${mk('Strekning = fart · tid')}: ${c[0]} · ${n(c[1])} = ${c[2]} km.`, { unit: 'km' });
+    if (t === 1) return num(`En bil kjører ${c[2]} km på ${n(c[1])} timer. Hva er gjennomsnittsfarten?`, c[0], `${mk('Fart = strekning : tid')}: ${c[2]} : ${n(c[1])} = ${c[0]} km/h.`, { unit: 'km/h' });
+    return num(`Hvor mange timer bruker du på ${c[2]} km med farten ${c[0]} km/h? Svar med desimaltall.`, c[1], `${mk('Tid = strekning : fart')}: ${c[2]} : ${c[0]} = ${n(c[1])} timer.`, { unit: 'timer' }); },
+  () => { const r = ri(1, 5), h = ri(2, 10);
+    return mc(`En sylinder har radius ${r} cm og høyde ${h} cm. Hva er volumet?`, m(pi(r * r * h) + ' cm³'), [m(pi(2 * r * h) + ' cm³'), m(pi(r * h) + ' cm³'), m(pi(4 * r * r * h) + ' cm³')], `${mk('Volum av sylinder = grunnflate · høyde = πr²h')}. Grunnflaten er π · ${r}${sup(2)} = ${pi(r * r)} cm², så volumet er ${pi(r * r)} · ${h} = ${pi(r * r * h)} cm³.`); },
+  () => { const s = ri(2, 10); return num(`En kube har sider på ${s} cm. Hva er overflaten, altså arealet av alle sideflatene til sammen?`, 6 * s * s, `En kube har ${mk('6 like kvadratiske sideflater')}. Hver har areal ${s} · ${s} = ${s * s} cm², så overflaten er 6 · ${s * s} = ${6 * s * s} cm². Volumet ville vært ${s}${sup(3)} = ${s ** 3} cm³.`, { unit: 'cm²' }); },
+  () => { const g = ri(2, 6) * 2, h = ri(2, 8), l = ri(3, 10); return num(`Et prisme har en trekant som grunnflate. Trekanten har grunnlinje ${g} cm og høyde ${h} cm, og prismet er ${l} cm langt. Hva er volumet?`, g * h / 2 * l, `${mk('Volum av prisme = grunnflate · lengde')}. Grunnflaten er ${g} · ${h} : 2 = ${g * h / 2} cm², så volumet er ${g * h / 2} · ${l} = ${g * h / 2 * l} cm³.`, { unit: 'cm³' }); }
+],
+vanskelig: [
+  () => { if (Math.random() < .5) { const v = pick([5, 10, 15, 20, 25, 30]); return num(`Gjør om ${v} m/s til km/h.`, v * 3.6, `På en time går det 3600 sekunder, og 1000 m er 1 km. ${mk('Gang med 3,6 for å gå fra m/s til km/h')}: ${v} · 3,6 = ${n(v * 3.6)} km/h.`, { unit: 'km/h' }); }
+    const v = pick([18, 36, 54, 72, 90, 108]); return num(`Gjør om ${v} km/h til m/s.`, v / 3.6, `${mk('Del på 3,6 for å gå fra km/h til m/s')}: ${v} : 3,6 = ${n(v / 3.6)} m/s.`, { unit: 'm/s' }); },
+  () => { if (Math.random() < .5) { let s, h; do { s = ri(2, 9); h = ri(2, 12); } while ((s * s * h) % 3); return num(`En pyramide har kvadratisk grunnflate med sider på ${s} cm og høyde ${h} cm. Hva er volumet?`, s * s * h / 3, `${mk('Volum av pyramide = grunnflate · høyde : 3')}. ${s} · ${s} · ${h} : 3 = ${s * s * h} : 3 = ${s * s * h / 3} cm³.`, { unit: 'cm³' }); }
+    let r, h; do { r = ri(1, 6); h = ri(2, 12); } while ((r * r * h) % 3);
+    return mc(`En kjegle har radius ${r} cm og høyde ${h} cm. Hva er volumet?`, m(pi(r * r * h / 3) + ' cm³'), [m(pi(r * r * h) + ' cm³'), m(pi(r * h) + ' cm³'), m(pi(2 * r * r * h / 3) + ' cm³')], `${mk('Volum av kjegle = πr²h : 3')}. π · ${r}${sup(2)} · ${h} = ${pi(r * r * h)}, og delt på 3 blir det ${pi(r * r * h / 3)} cm³.`); },
+  () => { if (Math.random() < .5) { const r = pick([3, 6]), V = 4 * r ** 3 / 3; return mc(`En kule har radius ${r} cm. Hva er volumet?`, m(pi(V) + ' cm³'), [m(pi(4 * r * r) + ' cm³'), m(pi(r ** 3) + ' cm³'), m(pi(4 * r ** 3) + ' cm³')], `${mk('Volum av kule = 4/3 · πr³')}. ${r}${sup(3)} = ${r ** 3}, og ${frx(4, 3)} · ${r ** 3} = ${V}. Volumet er ${pi(V)} cm³.`); }
+    const r = ri(1, 6); return mc(`En kule har radius ${r} cm. Hva er overflaten?`, m(pi(4 * r * r) + ' cm²'), [m(pi(r * r) + ' cm²'), m(pi(2 * r * r) + ' cm²'), m(pi(4 * r) + ' cm²')], `${mk('Overflate av kule = 4πr²')} = 4 · π · ${r * r} = ${pi(4 * r * r)} cm².`); },
+  () => { const l = pick([10, 12, 20, 25]), b = pick([4, 5, 8, 10]), d = pick([1, 1.5, 2]), V = l * b * d;
+    return num(`Et basseng er ${l} m langt, ${b} m bredt og ${n(d)} m dypt. Hvor mange liter vann er det plass til?`, V * 1000, `Volumet er ${l} · ${b} · ${n(d)} = ${n(V)} m³. ${mk('1 m³ = 1000 L')}, så det er plass til ${n(V * 1000)} liter.`, { unit: 'L' }); },
+  () => { const [l, b, h] = pick([[50, 30, 40], [60, 30, 50], [80, 40, 50], [100, 40, 50], [40, 25, 30]]), L = l * b * h / 1000;
+    return num(`Et akvarium er ${l} cm langt, ${b} cm bredt og ${h} cm høyt. 1 liter vann veier 1 kg. Hvor mange kilo veier vannet når akvariet er fullt?`, L, `${mk('Regn i dm, så blir svaret i liter')}: ${n(l / 10)} dm · ${n(b / 10)} dm · ${n(h / 10)} dm = ${n(L)} dm³ = ${n(L)} L. Det veier ${n(L)} kg.`, { unit: 'kg' }); }
+]
+});
+
+/* ================= PROSENT OG ØKONOMI ================= */
+topic('prosent', 'Prosent og økonomi', {
+lett: [
+  () => { const c = pick([[10, [340, 70, 1250, 45, 860]], [20, [150, 80, 45, 600]], [25, [80, 120, 400, 36]], [50, [86, 250, 1300, 37]], [1, [500, 1200, 3400]], [5, [200, 60, 840]], [75, [40, 200, 120]]]), T = pick(c[1]), ans = c[0] * T / 100;
+    const tip = { 10: 'Del på 10', 20: 'Finn 10 % og doble', 25: 'Del på 4', 50: 'Del på 2', 1: 'Del på 100', 5: 'Finn 10 % og del på 2', 75: 'Finn 25 % og gang med 3' }[c[0]];
+    return num(`Hva er ${c[0]} % av ${n(T)}?`, ans, `${mk(tip)}: ${c[0]} % av ${n(T)} = ${n(ans)}.`); },
+  () => { const c = pick([[frRaw(1, 2), 50], [frRaw(1, 4), 25], [frRaw(3, 4), 75], [frRaw(1, 5), 20], [frRaw(2, 5), 40], [frRaw(1, 10), 10], [frRaw(3, 10), 30], ['0,2', 20], ['0,35', 35], ['0,07', 7], ['1,25', 125], ['0,6', 60]]);
+    return num(`Skriv ${m(c[0])} som prosent.`, c[1], `${mk('Prosent betyr hundredeler')}: ${m(c[0])} = ${frRaw(c[1], 100)} = ${c[1]} %.`, { unit: '%' }); },
+  () => { const p = pick([10, 20, 25, 50, 30]), P = pick([200, 400, 600, 800, 1000, 120, 360]), ans = P * (1 - p / 100);
+    return num(`En jakke koster ${P} kr og får ${p} % rabatt. Hva koster jakken nå?`, ans, `Rabatten er ${p} % av ${P} = ${n(P * p / 100)} kr. ${mk('Trekk rabatten fra prisen')}: ${P} − ${n(P * p / 100)} = ${n(ans)} kr.`, { unit: 'kr' }); },
+  () => { const c = pick([[15, 60, 25], [12, 48, 25], [9, 30, 30], [18, 20, 90], [7, 50, 14], [30, 120, 25], [40, 200, 20], [6, 24, 25], [45, 60, 75]]);
+    return num(`${c[0]} av ${c[1]} elever sykler til skolen. Hvor mange prosent er det?`, c[2], `${mk('Prosent = del : hel · 100')}: ${c[0]} : ${c[1]} = ${n(c[2] / 100)} = ${c[2]} %.`, { unit: '%' }); },
+  () => { const s = pick([
+      ['Å øke en pris med 100 % betyr å doble prisen.', true, 'Du legger til 100 % av prisen, altså like mye som prisen selv. Da blir den dobbelt så stor.'],
+      ['20 % av 50 er det samme som 50 % av 20.', true, 'Begge blir 10. a % av b er alltid det samme som b % av a.'],
+      ['5 % er det samme som 0,5.', false, '5 % = 5 hundredeler = 0,05. 0,5 er 50 %.'],
+      ['Å sette ned en pris med 100 % betyr at varen blir gratis.', true, 'Du trekker fra hele prisen og står igjen med 0 kr.'],
+      ['0,3 er det samme som 3 %.', false, '0,3 = 30 hundredeler = 30 %.'],
+      ['10 % av 250 er 2,5.', false, '10 % betyr å dele på 10: 250 : 10 = 25.'],
+      ['150 % av 40 er 60.', true, '100 % av 40 er 40 og 50 % er 20. Til sammen 60.']
+    ]);
+    return tf(s[0], s[1], `${mk('Prosent betyr hundredeler')}. ${s[2]}`); }
+],
+middels: [
+  () => { let old, p, nw; do { old = pick([40, 50, 80, 200, 250, 400, 500, 120, 60]); p = pick([10, 20, 25, 50, 5, 15, 75]) * (Math.random() < .5 ? 1 : -1); nw = old * (1 + p / 100); } while (!Number.isInteger(Math.round(nw * 1e6) / 1e6));
+    nw = Math.round(nw);
+    return num(`Prisen på en vare ${p > 0 ? 'økte' : 'sank'} fra ${old} kr til ${nw} kr. Hvor mange prosent ${p > 0 ? 'økte' : 'sank'} prisen?`, Math.abs(p), `Endringen er ${Math.abs(nw - old)} kr. ${mk('Del endringen på den opprinnelige prisen')}: ${Math.abs(nw - old)} : ${old} = ${n(Math.abs(p) / 100)} = ${Math.abs(p)} %. Del ikke på den nye prisen.`, { unit: '%' }); },
+  () => { const p = pick([3, 5, 8, 12, 15, 20, 25, 30, 40, 2.5, 60]), up = Math.random() < .5, g = up ? 1 + p / 100 : 1 - p / 100;
+    return num(`Hva er vekstfaktoren når en verdi ${up ? 'øker' : 'synker'} med ${n(p)} %?`, g, `${mk(up ? 'Økning: vekstfaktor = 1 + p/100' : 'Nedgang: vekstfaktor = 1 − p/100')}. 1 ${up ? '+' : '−'} ${n(p / 100)} = ${n(g)}. Vekstfaktoren er tallet du ganger med.`); },
+  () => { const p = pick([10, 20, 25, 50, 40]), orig = pick([100, 200, 300, 400, 500, 800, 1000, 150]), after = orig * (1 - p / 100);
+    return num(`Etter ${p} % rabatt koster en vare ${n(after)} kr. Hva kostet varen før rabatten?`, orig, `Etter rabatten betaler du ${100 - p} % av den gamle prisen. ${mk('Del på vekstfaktoren ' + n(1 - p / 100))}: ${n(after)} : ${n(1 - p / 100)} = ${orig} kr. Det blir feil å legge ${p} % til ${n(after)}.`, { unit: 'kr' }); },
+  () => { const S = pick([100, 200, 500, 1000]), p = pick([10, 20, 50]), a1 = S * (1 + p / 100), a2 = a1 * (1 - p / 100);
+    return num(`En vare koster ${S} kr. Prisen øker først med ${p} %, og så settes den ned med ${p} %. Hva koster varen nå?`, a2, `Etter økningen: ${S} · ${n(1 + p / 100)} = ${n(a1)} kr. ${mk('Nedsettelsen regnes av den nye prisen')}: ${n(a1)} · ${n(1 - p / 100)} = ${n(a2)} kr. Prisen blir ikke ${S} kr igjen.`, { unit: 'kr' }); },
+  () => { const [r1, r2] = pick([[2, 3], [4, 5], [3, 4.5], [5, 6], [1.5, 2], [4, 6], [6, 4.5], [5, 4]]);
+    return num(`Renten endres fra ${n(r1)} % til ${n(r2)} %. Hvor mange prosentpoeng har renten ${r2 > r1 ? 'økt' : 'sunket'}?`, Math.abs(r2 - r1), `${mk('Prosentpoeng er forskjellen mellom to prosenttall')}: ${n(Math.max(r1, r2))} − ${n(Math.min(r1, r2))} = ${n(Math.abs(r2 - r1))} prosentpoeng.`, { unit: 'prosentpoeng' }); },
+  () => { const w = pick([160, 180, 200, 220, 240, 150]), h = pick([7.5, 8, 4, 6, 3.5]);
+    return num(`Timelønnen er ${w} kr. Hvor mye tjener du på ${n(h)} timer?`, w * h, `${w} · ${n(h)} = ${n(w * h)} kr. ${mk('Del opp')}: ${w} · ${Math.floor(h)} = ${w * Math.floor(h)}${h % 1 ? `, og en halv time gir ${w / 2} kr` : ''}.`, { unit: 'kr' }); }
+],
+vanskelig: [
+  () => { const [K, p, yrs] = pick([[1000, 10, 2], [1000, 10, 3], [2000, 10, 2], [5000, 20, 2], [1000, 5, 2], [10000, 10, 2], [4000, 5, 2], [500, 20, 3]]); let v = K; const steps = [];
+    for (let i = 1; i <= yrs; i++) { v = v * (1 + p / 100); steps.push(`år ${i}: ${n(v)} kr`); }
+    return num(`Du setter inn ${n(K)} kr på en konto med ${p} % rente per år. Hvor mye står på kontoen etter ${yrs} år?`, v, `${mk('Renten regnes av det nye beløpet hvert år')}. ${n(K)} · ${n(1 + p / 100)}${sup(yrs)}, altså ${steps.join(', ')}.`, { unit: 'kr' }); },
+  () => { const [r1, r2] = pick([[2, 3], [4, 5], [4, 6], [5, 6], [2, 2.5], [5, 4], [4, 3]]), pct = (r2 - r1) / r1 * 100;
+    return num(`Renten endres fra ${n(r1)} % til ${n(r2)} %. Hvor mange prosent ${pct > 0 ? 'økte' : 'sank'} renten?`, Math.abs(pct), `Endringen er ${n(Math.abs(r2 - r1))} prosentpoeng. ${mk('Prosentvis endring = endring : gammel verdi')}: ${n(Math.abs(r2 - r1))} : ${n(r1)} = ${n(Math.abs(pct) / 100)} = ${n(Math.abs(pct))} %. Svaret er ikke ${n(Math.abs(r2 - r1))} %.`, { unit: '%' }); },
+  () => { const p = pick([10, 20, 30, 50]);
+    return num(`En aksje stiger først ${p} % og faller deretter ${p} %. Hvor mange prosent lavere er verdien enn ved start?`, p * p / 100, `Samlet vekstfaktor: ${n(1 + p / 100)} · ${n(1 - p / 100)} = ${n((1 + p / 100) * (1 - p / 100))}. ${mk('Det er ' + n(p * p / 100) + ' % mindre enn 1')}. Prosentene regnes av ulike beløp, derfor går det ikke i null.`, { unit: '%' }); },
+  () => { const g = pick([0.85, 0.92, 1.07, 1.25, 0.6, 1.5, 0.97, 1.035, 0.75]), p = Math.round((g - 1) * 1000) / 10;
+    return num(`En verdi ganges med ${n(g)} hvert år. Hvor mange prosent endres verdien med per år? Bruk minus for nedgang.`, p, `${mk('Vekstfaktor ' + n(g) + ' = 1 ' + (g > 1 ? '+' : '−') + ' ' + n(Math.abs(g - 1)))}. Det betyr ${g > 1 ? 'en økning' : 'en nedgang'} på ${n(Math.abs(p))} % per år.`, { unit: '%' }); },
+  () => { if (Math.random() < .6) { const ex = pick([100, 200, 400, 800, 300, 500, 1000]), inc = ex * 1.25;
+      return num(`En vare koster ${n(inc)} kr med 25 % merverdiavgift (moms). Hva koster varen uten moms?`, ex, `Prisen med moms er 125 % av prisen uten moms. ${mk('Del på 1,25')}: ${n(inc)} : 1,25 = ${n(ex)} kr. Trekker du fra 25 % av ${n(inc)}, får du ${n(inc * 0.75)} kr, og det er feil.`, { unit: 'kr' }); }
+    const ex = pick([100, 200, 300, 400, 600]), inc = ex * 1.15;
+    return num(`Matvarer har 15 % moms. En matvare koster ${n(inc)} kr med moms. Hva koster den uten moms?`, ex, `${mk('Del på 1,15')}: ${n(inc)} : 1,15 = ${n(ex)} kr.`, { unit: 'kr' }); },
+  () => { const w = pick([180, 200, 220, 240, 160]), t = pick([50, 40, 100]), h = pick([2, 3, 4, 1.5]), pay = w * (1 + t / 100) * h;
+    return num(`Timelønnen er ${w} kr, og overtid gir ${t} % tillegg. Hva tjener du på ${n(h)} timer overtid?`, pay, `Overtidslønn per time: ${w} · ${n(1 + t / 100)} = ${n(w * (1 + t / 100))} kr. ${mk('Gang med antall timer')}: ${n(w * (1 + t / 100))} · ${n(h)} = ${n(pay)} kr.`, { unit: 'kr' }); }
+]
+});
+
+/* ================= STATISTIKK ================= */
+const sum = a => a.reduce((s, v) => s + v, 0);
+topic('statistikk', 'Statistikk', {
+lett: [
+  () => { let a, c, mean; do { c = pick([4, 5]); mean = ri(3, 15); a = Array.from({ length: c - 1 }, () => mean + ri(-5, 5)); a.push(c * mean - sum(a)); } while (a.some(v => v < 0 || v > 30));
+    return num(`Finn gjennomsnittet av tallene ${list(a)}.`, mean, `${mk('Gjennomsnitt = summen av tallene : antall tall')}. Summen er ${sum(a)}, og det er ${c} tall: ${sum(a)} : ${c} = ${mean}.`); },
+  () => { const c = pick([5, 7]), a = Array.from({ length: c }, () => ri(1, 20)), s = [...a].sort((x, y) => x - y);
+    return num(`Finn medianen til tallene ${list(a)}.`, s[(c - 1) / 2], `${mk('Sorter tallene først')}: ${list(s)}. Medianen er tallet i midten: ${s[(c - 1) / 2]}.`); },
+  () => { const t = ri(2, 12), pool = shuffle(Array.from({ length: 14 }, (_, i) => i + 1).filter(v => v !== t)).slice(0, 5), a = shuffle([t, t, t, ...pool]);
+    return num(`Finn typetallet i tallene ${list(a)}.`, t, `${mk('Typetallet er verdien som forekommer flest ganger')}. ${t} forekommer 3 ganger, de andre bare én gang.`); },
+  () => { const a = Array.from({ length: 6 }, () => ri(2, 40)), mx = Math.max(...a), mn = Math.min(...a);
+    return num(`Finn variasjonsbredden til tallene ${list(a)}.`, mx - mn, `${mk('Variasjonsbredde = største verdi − minste verdi')}: ${mx} − ${mn} = ${mx - mn}.`); }
+],
+middels: [
+  () => { const a = Array.from({ length: 6 }, () => ri(1, 20)), s = [...a].sort((x, y) => x - y), med = (s[2] + s[3]) / 2;
+    return num(`Finn medianen til tallene ${list(a)}.`, med, `Sorter: ${list(s)}. ${mk('Med et partall antall tall er medianen gjennomsnittet av de to midterste')}: (${s[2]} + ${s[3]}) : 2 = ${n(med)}.`); },
+  () => { const vals = [2, 3, 4, 5, 6]; let f, N, tot; do { f = vals.map(() => ri(0, 6)); N = sum(f); tot = vals.reduce((s, v, i) => s + v * f[i], 0); } while (N < 6 || (tot * 2) % N);
+    return num(`Tabellen viser karakterene på en prøve. Hva er gjennomsnittskarakteren?${tbl([['Karakter', ...vals.map(n)], ['Antall', ...f.map(n)]])}`, tot / N, `${mk('Gang hver karakter med antallet, og legg sammen')}: ${vals.map((v, i) => v + ' · ' + f[i]).join(' + ')} = ${tot}. Det er ${N} elever, så snittet er ${tot} : ${N} = ${n(tot / N)}.`); },
+  () => { const c = pick([3, 4, 5]), mean = ri(6, 15); let k; do { k = Array.from({ length: c - 1 }, () => mean + ri(-4, 4)); } while (c * mean - sum(k) <= 0); const miss = c * mean - sum(k);
+    return num(`Gjennomsnittet av ${c} tall er ${mean}. Tallene er ${list(k)} og ett ukjent tall. Hva er det ukjente tallet?`, miss, `${mk('Summen må være antall · gjennomsnitt')} = ${c} · ${mean} = ${c * mean}. De kjente tallene har summen ${sum(k)}, så det ukjente er ${c * mean} − ${sum(k)} = ${miss}.`); },
+  () => { if (Math.random() < .5) return choice('Hvilket mål påvirkes mest av én ekstremt høy verdi?', ['Gjennomsnittet', 'Medianen', 'Typetallet'], 'Gjennomsnittet', `${mk('Gjennomsnittet bruker alle verdiene')}, så én ekstrem verdi drar det kraftig opp. Medianen og typetallet endrer seg lite eller ingenting.`);
+    const a = Array.from({ length: 6 }, () => ri(28, 40) * 1000);
+    return choice(`Sju personer i en bedrift har månedslønn ${list(a)} og 950 000 kroner. Hvilket mål gir best bilde av en typisk lønn?`, ['Gjennomsnittet', 'Medianen', 'Variasjonsbredden'], 'Medianen', `Den ene lønnen på 950 000 kr drar gjennomsnittet langt opp. ${mk('Medianen påvirkes lite av ekstreme verdier')}, så den viser best hva en typisk ansatt tjener.`); },
+  () => { const c = pick([[12, 30, 40], [9, 25, 36], [6, 24, 25], [14, 20, 70], [18, 40, 45], [7, 28, 25]]);
+    return num(`I en undersøkelse svarte ${c[0]} av ${c[1]} elever «ja». Hva er den relative frekvensen for «ja» i prosent?`, c[2], `${mk('Relativ frekvens = antall : totalt')}: ${c[0]} : ${c[1]} = ${n(c[2] / 100)} = ${c[2]} %.`, { unit: '%' }); }
+],
+vanskelig: [
+  () => { let c, m1, s; do { c = ri(3, 6); m1 = ri(3, 5); s = ri(1, 6); } while (((c * m1 + s) * 100) % (c + 1) || s === m1); const m2 = (c * m1 + s) / (c + 1);
+    return num(`Ida hadde snittkarakter ${m1} etter ${c} prøver. Etter én prøve til er snittet ${n(m2)}. Hvilken karakter fikk hun på den siste prøven?`, s, `${mk('Regn med summer, ikke med snitt')}. Før: ${c} · ${m1} = ${c * m1}. Etter: ${c + 1} · ${n(m2)} = ${c * m1 + s}. Den siste prøven ga ${c * m1 + s} − ${c * m1} = ${s}.`); },
+  () => { const vals = [0, 1, 2, 3, 4, 5]; let f, N; do { f = vals.map(() => ri(0, 6)); N = sum(f); } while (N % 2 === 0 || N < 7);
+    const k = (N + 1) / 2; let cum = 0, med = 0; const cumStr = []; for (let i = 0; i < 6; i++) { cum += f[i]; cumStr.push(`${vals[i]}: ${cum}`); if (cum >= k && med === 0 && !cumStr.done) { med = vals[i]; cumStr.done = true; } }
+    return num(`Tabellen viser hvor mange søsken elevene i en klasse har. Hva er medianen?${tbl([['Søsken', ...vals.map(n)], ['Antall elever', ...f.map(n)]])}`, med, `Det er ${N} elever. ${mk('Medianen er verdi nummer ' + k + ' når alle står sortert')}. Tell opp samlet antall: ${cumStr.join(', ')}. Elev nummer ${k} har ${med} søsken.`); },
+  () => { const c = pick([[25, 100], [12, 40], [8, 20], [7, 30], [3, 8], [10, 36], [18, 72], [5, 12]]), deg = c[0] / c[1] * 360;
+    return num(`I et sektordiagram skal ${c[0]} av ${c[1]} svar vises. Hvor mange grader blir sektoren?`, deg, `${mk('Hele sirkelen er 360°')}. Andelen er ${frRaw(c[0], c[1])}${redTail(c[0], c[1])}, og ${fr(F(c[0], c[1]))} av 360° = ${n(deg)}°.`, { unit: '°' }); },
+  () => { const [n1, m1, n2, m2] = pick([[10, 4, 30, 6], [20, 3, 10, 6], [15, 4, 5, 2], [12, 5, 4, 1], [6, 5, 18, 3], [8, 6, 24, 2]]), M = (n1 * m1 + n2 * m2) / (n1 + n2);
+    return num(`Klasse A har ${n1} elever med snittkarakter ${m1}. Klasse B har ${n2} elever med snitt ${m2}. Hva er snittet for alle elevene til sammen?`, M, `${mk('Regn ut totalsummen først')}: ${n1} · ${m1} + ${n2} · ${m2} = ${n1 * m1 + n2 * m2}. Del på ${n1 + n2} elever: ${n(M)}. Snittet av snittene, ${n((m1 + m2) / 2)}, blir feil fordi klassene er ulikt store.`); },
+  () => { let c, m1, m2, rem; do { c = ri(4, 6); m1 = ri(8, 15); m2 = m1 + nz(-3, 3); rem = c * m1 - (c - 1) * m2; } while (rem <= 0);
+    return num(`Gjennomsnittet av ${c} tall er ${m1}. Ett av tallene fjernes, og da blir gjennomsnittet av de ${c - 1} som er igjen ${m2}. Hvilket tall ble fjernet?`, rem, `Summen før: ${c} · ${m1} = ${c * m1}. Summen etter: ${c - 1} · ${m2} = ${(c - 1) * m2}. ${mk('Differansen er tallet som ble fjernet')}: ${c * m1} − ${(c - 1) * m2} = ${rem}.`); }
+]
+});
+
+/* ================= SANNSYNLIGHET ================= */
+topic('sannsynlighet', 'Sannsynlighet', {
+lett: [
+  () => { const [txt, k] = pick([['en sekser', 1], ['et partall', 3], ['minst 5', 2], ['et tall mindre enn 3', 2], ['et oddetall', 3], ['et tall større enn 1', 5], ['en sjuer', 0]]), P = F(k, 6);
+    const pool = [F(1, 6), F(1, 2), F(1, 3), F(2, 3), F(5, 6), F(1, 1), F(0, 1)].filter(f => !(f.n === P.n && f.d === P.d));
+    return mc(`Du kaster en vanlig terning. Hva er sannsynligheten for å få ${txt}?`, m(fr(P)), shuffle(pool).map(f => m(fr(f))), `${mk('Sannsynlighet = gunstige utfall : mulige utfall')}. Det er 6 mulige utfall og ${k} gunstige, så P = ${frRaw(k, 6)}${redTail(k, 6)}.`); },
+  () => { const r = ri(1, 8), b = ri(2, 8), P = F(r, r + b);
+    return mc(`I en pose er det ${r} røde og ${b} blå kuler. Du trekker én kule tilfeldig. Hva er sannsynligheten for at den er rød?`, m(fr(P)), [m(frRaw(r, b)), m(fr(F(b, r + b))), m(fr(F(1, 2))), m(fr(F(1, r + b))), m(frRaw(b, r))], `Det er ${r} + ${b} = ${r + b} kuler i alt. ${mk('Del på alle utfallene, ikke bare de andre')}: P = ${frRaw(r, r + b)}${redTail(r, r + b)}.`); },
+  () => { const p = pick([0.1, 0.25, 0.3, 0.45, 0.8, 0.62, 0.05, 0.7]);
+    if (Math.random() < .5) return num(`Sannsynligheten for regn i morgen er ${n(p)}. Hva er sannsynligheten for at det ikke regner?`, 1 - p, `${mk('P(ikke A) = 1 − P(A)')}: 1 − ${n(p)} = ${n(1 - p)}.`);
+    return num(`Sannsynligheten for at bussen er forsinket, er ${n(p * 100)} %. Hva er sannsynligheten for at den ikke er forsinket? Svar i prosent.`, 100 - p * 100, `${mk('Til sammen blir det 100 %')}: 100 % − ${n(p * 100)} % = ${n(100 - p * 100)} %.`, { unit: '%' }); },
+  () => { const bad = pick(['1,2', MI + '0,1', '120 %', frRaw(3, 2), '1,05']), good = shuffle(['0', '1', '0,5', frRaw(3, 4), '100 %', '0,99', '35 %']).slice(0, 3);
+    return mc('Hvilket tall kan IKKE være en sannsynlighet?', m(bad), good.map(m), `${mk('En sannsynlighet ligger alltid mellom 0 og 1')}, altså mellom 0 % og 100 %. ${m(bad)} ligger utenfor.`); }
+],
+middels: [
+  () => { const [txt, k, which] = pick([['to kron', 1, 'KK'], ['én kron og én mynt', 2, 'KM og MK'], ['minst én kron', 3, 'KK, KM og MK'], ['to like', 2, 'KK og MM']]), P = F(k, 4);
+    return mc(`Du kaster to mynter. Hva er sannsynligheten for å få ${txt}?`, m(fr(P)), shuffle([F(1, 3), F(1, 2), F(1, 4), F(2, 3), F(3, 4)]).map(f => m(fr(f))), `${mk('Skriv opp alle utfallene')}: KK, KM, MK, MM. Det er 4 like sannsynlige utfall. De gunstige er ${which}, så P = ${frRaw(k, 4)}${redTail(k, 4)}.`); },
+  () => { const k = ri(2, 12), cnt = 6 - Math.abs(k - 7), P = F(cnt, 36), pairs = []; for (let a = 1; a <= 6; a++) { const b = k - a; if (b >= 1 && b <= 6) pairs.push(`(${a}, ${b})`); }
+    return mc(`Du kaster to terninger og legger sammen øynene. Hva er sannsynligheten for at summen blir ${k}?`, m(fr(P)), [m(fr(F(1, 11))), m(fr(F(1, 36))), m(fr(F(cnt + 1, 36))), m(fr(F(cnt, 12)))], `To terninger gir ${mk('6 · 6 = 36 like sannsynlige utfall')}. Summen ${k} får du på ${cnt} måter: ${pairs.join(', ')}. P = ${frRaw(cnt, 36)}${redTail(cnt, 36)}. Summene 2 til 12 er ikke like sannsynlige.`); },
+  () => { const r = ri(2, 5), b = ri(2, 5), nn = r + b, P = F(r * (r - 1), nn * (nn - 1));
+    return mc(`I en pose er det ${r} røde og ${b} blå kuler. Du trekker to kuler uten å legge den første tilbake. Hva er sannsynligheten for at begge er røde?`, m(fr(P)), [m(fr(F(r * r, nn * nn))), m(fr(F(r * (r - 1), nn * nn))), m(fr(F(r, nn)))],
+      `Første kule: ${frRaw(r, nn)}. ${mk('Uten tilbakelegging er det én rød kule og én kule i alt mindre')}: ${frRaw(r - 1, nn - 1)}. P = ${frRaw(r, nn)} · ${frRaw(r - 1, nn - 1)} = ${frRaw(r * (r - 1), nn * (nn - 1))}${redTail(r * (r - 1), nn * (nn - 1))}.`); },
+  () => { const [P, T] = pick([[F(1, 6), 60], [F(1, 4), 80], [F(1, 2), 50], [F(1, 5), 40], [F(1, 3), 90], [F(3, 10), 200]]), E = T * P.n / P.d;
+    return num(`Sannsynligheten for et utfall er ${m(fr(P))}. Hvor mange ganger kan du forvente utfallet hvis du gjør forsøket ${T} ganger?`, E, `${mk('Forventet antall = sannsynlighet · antall forsøk')}: ${fr(P)} · ${T} = ${n(E)}.`); },
+  () => { let N, A, B, both; do { N = pick([25, 28, 30]); A = ri(8, 18); B = ri(6, 15); both = ri(2, Math.min(A, B) - 1); } while (A + B - both > N);
+    return num(`I en klasse på ${N} elever spiller ${A} fotball og ${B} håndball. ${both} spiller begge deler. Hvor mange spiller ingen av delene?`, N - (A + B - both), `${mk('De som spiller begge, er talt med to ganger')}. Elever som spiller minst én: ${A} + ${B} − ${both} = ${A + B - both}. Ingen av delene: ${N} − ${A + B - both} = ${N - (A + B - both)}.`); }
+],
+vanskelig: [
+  () => { const c = pick([
+      ['Du kaster en terning to ganger. Hva er sannsynligheten for minst én sekser?', fr(F(11, 36)), [fr(F(1, 3)), frRaw(10, 36), fr(F(1, 36))], `P(ingen seksere) = ${frRaw(5, 6)} · ${frRaw(5, 6)} = ${frRaw(25, 36)}. ${mk('P(minst én) = 1 − P(ingen)')} = 1 − ${frRaw(25, 36)} = ${frRaw(11, 36)}. Legger du sammen ${frRaw(1, 6)} + ${frRaw(1, 6)}, teller du to seksere dobbelt.`],
+      ['Du kaster en mynt tre ganger. Hva er sannsynligheten for minst én kron?', fr(F(7, 8)), [fr(F(3, 4)), fr(F(1, 2)), fr(F(3, 8))], `P(ingen kron) = ${frRaw(1, 2)} · ${frRaw(1, 2)} · ${frRaw(1, 2)} = ${frRaw(1, 8)}. ${mk('P(minst én) = 1 − P(ingen)')} = ${frRaw(7, 8)}.`],
+      ['Det er 30 % sjanse for regn hver av de to neste dagene, uavhengig av hverandre. Hva er sannsynligheten for regn minst én av dagene?', '0,51', ['0,6', '0,09', '0,49'], `P(ingen regn) = 0,7 · 0,7 = 0,49. ${mk('P(minst én) = 1 − P(ingen)')} = 1 − 0,49 = 0,51. Svaret er ikke 0,3 + 0,3 = 0,6, for da teller du regn begge dagene dobbelt.`],
+      ['Du kaster en terning tre ganger. Hva er sannsynligheten for at du ikke får noen sekser?', fr(F(125, 216)), [fr(F(1, 2)), fr(F(91, 216)), fr(F(5, 18))], `${mk('Gang sannsynlighetene for hvert kast')}: ${frRaw(5, 6)} · ${frRaw(5, 6)} · ${frRaw(5, 6)} = ${frRaw(125, 216)}.`]
+    ]);
+    return mc(c[0], m(c[1]), c[2].map(m), c[3]); },
+  () => { const t = ri(0, 4);
+    if (t === 0) { const k = ri(3, 5), f = [1, 1, 2, 6, 24, 120][k]; return num(`På hvor mange måter kan ${k} personer stille seg i kø?`, f, `Første plass har ${k} valg, neste ${k - 1}, og så videre. ${mk('Gang antall valg')}: ${Array.from({ length: k }, (_, i) => k - i).join(' · ')} = ${f}.`); }
+    if (t === 1) { const d = ri(2, 4); return num(`En kode består av ${d} sifre, der hvert siffer kan være 0–9. Hvor mange ulike koder finnes?`, 10 ** d, `Hvert siffer har 10 muligheter. ${mk('Gang mulighetene')}: 10${sup(d)} = ${n(10 ** d)}.`); }
+    if (t === 2) { const s = ri(3, 6), b = ri(2, 5), sk = ri(2, 3); return num(`Du har ${s} gensere, ${b} bukser og ${sk} par sko. Hvor mange ulike antrekk kan du lage?`, s * b * sk, `${mk('Gang antall valg for hver del')}: ${s} · ${b} · ${sk} = ${s * b * sk}.`); }
+    if (t === 3) { const k = ri(4, 8); return num(`${k} elever skal velge en leder og en nestleder. På hvor mange måter kan det gjøres?`, k * (k - 1), `Lederen kan velges på ${k} måter, og nestlederen på ${k - 1}. ${mk('Rekkefølgen betyr noe her')}: ${k} · ${k - 1} = ${k * (k - 1)}.`); }
+    const k = ri(4, 8); return num(`${k} personer skal hilse på hverandre, og alle hilser én gang på alle de andre. Hvor mange håndtrykk blir det?`, k * (k - 1) / 2, `Hver person hilser på ${k - 1} andre: ${k} · ${k - 1} = ${k * (k - 1)}. ${mk('Da er hvert håndtrykk talt to ganger')}, så det blir ${k * (k - 1)} : 2 = ${k * (k - 1) / 2}.`); },
+  () => { const r = ri(2, 5), b = ri(2, 5), nn = r + b, P = F(2 * r * b, nn * (nn - 1));
+    return mc(`I en pose er det ${r} røde og ${b} blå kuler. Du trekker to kuler uten tilbakelegging. Hva er sannsynligheten for å få én av hver farge?`, m(fr(P)), [m(fr(F(r * b, nn * (nn - 1)))), m(fr(F(2 * r * b, nn * nn))), m(fr(F(1, 2)))],
+      `Rød så blå: ${frRaw(r, nn)} · ${frRaw(b, nn - 1)} = ${frRaw(r * b, nn * (nn - 1))}. Blå så rød: ${frRaw(b, nn)} · ${frRaw(r, nn - 1)} = ${frRaw(r * b, nn * (nn - 1))}. ${mk('Begge rekkefølgene gir én av hver')}, så P = ${frRaw(2 * r * b, nn * (nn - 1))}${redTail(2 * r * b, nn * (nn - 1))}.`); },
+  () => { let N, A, B, both; do { N = pick([20, 25, 30, 40]); A = ri(8, 20); B = ri(6, 16); both = ri(2, Math.min(A, B) - 1); } while (A + B - both > N);
+    const t = Math.random() < .5, k = t ? both : A + B - both;
+    return mc(`I en gruppe på ${N} personer liker ${A} kaffe og ${B} te. ${both} liker begge. En person velges tilfeldig. Hva er sannsynligheten for at personen liker ${t ? 'både kaffe og te' : 'kaffe eller te, altså minst én av dem'}?`, m(fr(F(k, N))), t ? [m(fr(F(A + B, N))), m(fr(F(A + B - both, N))), m(fr(F(A, N)))] : [m(fr(F(A + B, N))), m(fr(F(both, N))), m(fr(F(A + B - 2 * both, N)))],
+      `${t ? `${both} av ${N} liker begge.` : `${mk('Trekk fra dem som er talt to ganger')}: ${A} + ${B} − ${both} = ${A + B - both}.`} P = ${frRaw(k, N)}${redTail(k, N)}.`); },
+  () => { const [txt, k] = pick([['alle tre er jenter', 1], ['nøyaktig to er jenter', 3], ['alle tre har samme kjønn', 2], ['minst én er gutt', 7]]), P = F(k, 8);
+    return mc(`En familie har tre barn. Anta at gutt og jente er like sannsynlig. Hva er sannsynligheten for at ${txt}?`, m(fr(P)), shuffle([F(1, 8), F(3, 8), F(1, 4), F(7, 8), F(1, 3), F(1, 2), F(2, 3)]).map(f => m(fr(f))),
+      `${mk('Det er 2 · 2 · 2 = 8 like sannsynlige utfall')}: JJJ, JJG, JGJ, GJJ, JGG, GJG, GGJ, GGG. ${k} av dem passer, så P = ${frRaw(k, 8)}${redTail(k, 8)}.`); }
+]
+});
+
+/* ================= MØNSTRE OG PROGRAMMERING ================= */
+topic('monster', 'Mønstre og programmering', {
+lett: [
+  () => { const a = ri(-5, 12), d = nz(-7, 7), s = [0, 1, 2, 3].map(i => a + i * d);
+    return num(`Hvilket tall kommer neste gang? ${m(list(s) + ', …')}`, a + 4 * d, `${mk('Avstanden mellom tallene er ' + n(d) + ' hver gang')}. ${n(s[3])}${pm(d)} = ${n(a + 4 * d)}.`); },
+  () => { const d = ri(2, 5), c = ri(-2, 5), s = [1, 2, 3, 4].map(k => d * k + c), e = (p, q) => m(poly([[p, N], [q, '']]));
+    return mc(`Figurene i et mønster har ${list(s)} prikker. Hvilken formel gir antall prikker i figur ${N}?`, e(d, c), [e(1, d + c - 1), e(d + c, 0), e(c <= 0 ? d + 1 : c, d), e(d, c + d)],
+      `Antallet øker med ${d} for hver figur, så formelen begynner med ${coefStr(d, N)}. Figur 1 har ${s[0]} prikker, og ${d} · 1 = ${d}, så ${c >= 0 ? 'du legger til' : 'du trekker fra'} ${Math.abs(c)}. ${mk('Kontroller med figur 2')}: ${d} · 2${pm(c)} = ${s[1]}.`); },
+  () => { const a = ri(2, 9), b = ri(2, 6), c = ri(1, 9), t = ri(0, 2);
+    if (t === 0) return num(`Hva skriver programmet ut?${code(`x = ${a}\nx = x + ${b}\nprint(x)`)}`, a + b, `Linja ${mk('x = x + ' + b)} betyr: ta den gamle verdien av x, legg til ${b}, og lagre svaret i x igjen. ${a} + ${b} = ${a + b}.`);
+    if (t === 1) return num(`Hva skriver programmet ut?${code(`x = ${a}\ny = x * ${b}\nx = y - ${c}\nprint(x)`)}`, a * b - c, `y = ${a} · ${b} = ${a * b}. Deretter får x en ny verdi: ${a * b} − ${c} = ${a * b - c}. ${mk('Programmet kjøres linje for linje ovenfra')}.`);
+    return num(`Hva skriver programmet ut?${code(`a = ${a}\nb = ${b}\na = b\nb = a\nprint(a + b)`)}`, 2 * b, `Etter a = b er a lik ${b}. Når b = a kjøres, er a allerede ${b}, så b blir også ${b}. ${mk('Den gamle verdien av a er borte')}: ${b} + ${b} = ${2 * b}.`); },
+  () => { if (Math.random() < .5) { const k = ri(2, 6); return num(`Hvor mange ganger skrives «Hei» ut?${code(`for i in range(${k}):\n    print("Hei")`)}`, k, `range(${k}) gir tallene ${Array.from({ length: k }, (_, i) => i).join(', ')}. ${mk('Det er ' + k + ' tall, så løkka kjører ' + k + ' ganger')}.`); }
+    const a = ri(1, 5), b = a + ri(2, 6);
+    return num(`Hvor mange ganger skrives «Hei» ut?${code(`for i in range(${a}, ${b}):\n    print("Hei")`)}`, b - a, `range(${a}, ${b}) gir ${Array.from({ length: b - a }, (_, i) => a + i).join(', ')}. ${mk('Sluttverdien ' + b + ' er ikke med')}. Det blir ${b - a} ganger.`); }
+],
+middels: [
+  () => { const d = ri(2, 7), c = ri(-5, 8), k = pick([10, 15, 20, 25, 30, 50, 100]);
+    return num(`Ledd nummer ${N} i en tallfølge er ${m(A_ + ' = ' + poly([[d, N], [c, '']]))}. Hva er ledd nummer ${k}?`, d * k + c, `${mk('Sett inn ' + N + ' = ' + k)}: ${d} · ${k}${pm(c)} = ${d * k + c}.`); },
+  () => { const c = pick([[k => k * k, 'kvadrattall'], [k => k * (k + 1) / 2, 'trekanttall'], [k => k * (k + 1), 'rektangeltall'], [k => k * k + 1, 'kvadrattall pluss 1']]), st = ri(1, 3), s = [0, 1, 2, 3].map(i => c[0](st + i)), nx = c[0](st + 4);
+    return num(`Hvilket tall kommer neste gang? ${m(list(s) + ', …')}`, nx, `Differansene er ${[1, 2, 3].map(i => s[i] - s[i - 1]).join(', ')}. ${mk('Differansen øker jevnt')}, så neste differanse er ${nx - s[3]}: ${s[3]} + ${nx - s[3]} = ${nx}. Dette er ${c[1]}.`); },
+  () => { const t = ri(0, 2);
+    if (t === 0) { const k = ri(4, 7), s = (k - 1) * k / 2; return num(`Hva skriver programmet ut?${code(`s = 0\nfor i in range(1, ${k}):\n    s = s + i\nprint(s)`)}`, s, `Løkka legger til i = ${Array.from({ length: k - 1 }, (_, i) => i + 1).join(', ')}. ${mk(k + ' er ikke med')}. Summen er ${s}.`); }
+    if (t === 1) { const k = ri(3, 6); return num(`Hva skriver programmet ut?${code(`x = 1\nfor i in range(${k}):\n    x = x * 2\nprint(x)`)}`, 2 ** k, `x dobles ${k} ganger: ${Array.from({ length: k }, (_, i) => 2 ** (i + 1)).join(', ')}. ${mk('Svaret er 2' + sup(k))} = ${2 ** k}.`); }
+    const L = pick([20, 50, 100, 30, 60]); let x = 1; while (x < L) x *= 2;
+    return num(`Hva skriver programmet ut?${code(`x = 1\nwhile x < ${L}:\n    x = x * 2\nprint(x)`)}`, x, `x blir 2, 4, 8 og så videre. ${mk('Løkka stopper første gang x ikke er mindre enn ' + L)}. Det skjer når x = ${x}.`); },
+  () => { const v = ri(1, 20), ans = v > 10 ? 'stor' : v > 5 ? 'middels' : 'liten';
+    return choice(`Hva skriver programmet ut?${code(`tall = ${v}\nif tall > 10:\n    print("stor")\nelif tall > 5:\n    print("middels")\nelse:\n    print("liten")`)}`, ['stor', 'middels', 'liten'], ans,
+      `Programmet sjekker betingelsene ovenfra. ${v} > 10 er ${v > 10 ? 'sant' : 'usant'}${v > 10 ? '' : `, og ${v} > 5 er ${v > 5 ? 'sant' : 'usant'}`}. ${mk('Bare den første sanne grenen kjøres')}, så svaret er «${ans}».${v === 10 || v === 5 ? ` Merk at ${v} > ${v} er usant.` : ''}`); },
+  () => { const d = ri(2, 6), c = ri(-3, 6), k = ri(10, 40), T = d * k + c;
+    return num(`Figur ${N} i et mønster har ${m(poly([[d, N], [c, '']]))} fyrstikker. Hvilken figur har ${T} fyrstikker?`, k, `${mk('Sett opp en likning')}: ${poly([[d, N], [c, '']])} = ${T}. Det gir ${coefStr(d, N)} = ${T - c}, så ${N} = ${k}.`); }
+],
+vanskelig: [
+  () => { const Q = [[1, 0, 1], [1, 0, -1], [1, 1, 0], [1, 2, 0], [2, 0, 0], [2, 0, -1], [1, 0, 3], [1, -1, 1], [1, 0, 2], [2, 1, 0], [1, 3, 0], [2, -1, 0]];
+    const L = [[0, 3, -1], [0, 2, 0], [0, 4, -2], [0, 3, 0], [0, 5, -3], [0, 2, 1], [0, 4, 0], [0, 3, 1], [0, 6, -4], [0, 5, -2], [0, 7, -5], [0, 4, -1], [0, 3, 2], [0, 5, 0]];
+    const f = (c, k) => c[0] * k * k + c[1] * k + c[2], seq = c => [1, 2, 3, 4].map(k => f(c, k)).join(','), C = pick(Q), s = [1, 2, 3, 4].map(k => f(C, k));
+    const others = [...Q, ...L].filter(c => seq(c) !== seq(C)), ds = [...shuffle(others.filter(c => f(c, 1) === s[0])), ...shuffle(others.filter(c => f(c, 1) !== s[0]))].slice(0, 3);
+    const e = c => m(poly([[c[0], N2], [c[1], N], [c[2], '']]));
+    return mc(`Figurene i et mønster har ${list(s)} prikker. Hvilken formel gir antall prikker i figur ${N}?`, e(C), ds.map(e), `Differansene er ${[1, 2, 3].map(i => s[i] - s[i - 1]).join(', ')}. ${mk('Når differansene øker jevnt, inneholder formelen ' + N2)}. Kontroller: ${[1, 2, 3, 4].map(k => N + ' = ' + k + ' gir ' + f(C, k)).join(', ')}.`); },
+  () => { const a1 = ri(1, 5), R = pick([['2' + A_ + ' − 1', x => 2 * x - 1], ['2' + A_ + ' + 1', x => 2 * x + 1], ['3' + A_ + ' − 2', x => 3 * x - 2], [A_ + ' + 2' + N, (x, k) => x + 2 * k], [A_ + ' + ' + N, (x, k) => x + k]]), target = pick([4, 5]);
+    let v = a1; const seq = [a1]; for (let k = 1; k < target; k++) { v = R[1](v, k); seq.push(v); }
+    return num(`En tallfølge er gitt ved ${m('<i>a</i><sub>1</sub> = ' + a1)} og ${m('<i>a</i><sub>n+1</sub> = ' + R[0])}. Hva er ${m('<i>a</i><sub>' + target + '</sub>')}?`, v, `${mk('Regn ut ett ledd om gangen')}: ${seq.map((x, i) => '<i>a</i><sub>' + (i + 1) + '</sub> = ' + n(x)).join(', ')}.`); },
+  () => { const L = pick([20, 30, 40, 50, 25]); let nn = 0, s = 0; const vals = []; while (s < L) { nn++; s += nn; vals.push(s); }
+    return num(`Hva skriver programmet ut?${code(`n = 0\ns = 0\nwhile s < ${L}:\n    n = n + 1\n    s = s + n\nprint(n)`)}`, nn, `s blir ${vals.join(', ')}. ${mk('Løkka stopper når s ikke lenger er mindre enn ' + L)}. Da er n = ${nn}.`); },
+  () => { const a = ri(2, 4), b = ri(1, 9), k = ri(1, 4);
+    if (Math.random() < .5) return num(`Hva skriver programmet ut?${code(`def f(x):\n    return ${a}*x**2 - ${b}\n\nprint(f(-${k}))`)}`, a * k * k - b, `${mk('** betyr potens, og potens regnes før gange')}. f(${MI}${k}) = ${a} · (${MI}${k})${sup(2)} − ${b} = ${a} · ${k * k} − ${b} = ${a * k * k - b}.`);
+    return num(`Hva skriver programmet ut?${code(`def f(x):\n    return (x + ${b})**2\n\nprint(f(-${k}))`)}`, (b - k) ** 2, `f(${MI}${k}) = (${MI}${k} + ${b})${sup(2)} = ${pn(b - k)}${sup(2)} = ${(b - k) ** 2}. ${mk('Parentesen regnes først')}.`); },
+  () => { const T = m('<i>T</i><sub>n</sub> = ' + frx(N + '(' + N + ' + 1)', 2));
+    if (Math.random() < .5) { const k = ri(10, 30); return num(`Trekanttall nummer ${N} er ${T}. Hva er trekanttall nummer ${k}?`, k * (k + 1) / 2, `${mk('Sett inn ' + N + ' = ' + k)}: ${frx(k + ' · ' + (k + 1), 2)} = ${frx(k * (k + 1), 2)} = ${k * (k + 1) / 2}.`); }
+    const k = ri(6, 20), t = k * (k + 1) / 2;
+    return num(`Trekanttall nummer ${N} er ${T}. Hvilket nummer har trekanttallet ${t}?`, k, `${mk('Da er ' + N + '(' + N + ' + 1) = ' + 2 * t)}. Finn to tall som kommer etter hverandre og har produkt ${2 * t}: ${k} · ${k + 1} = ${2 * t}. Svaret er ${k}.`); },
+  () => { const a1 = ri(2, 9), d = nz(-4, 6), e = (p, q) => m(A_ + ' = ' + poly([[p, N], [q, '']]));
+    return mc(`En tallfølge er gitt ved ${m('<i>a</i><sub>1</sub> = ' + a1)} og ${m('<i>a</i><sub>n+1</sub> = ' + A_ + pm(d))}. Hvilken eksplisitt formel gir samme følge?`, e(d, a1 - d), [e(a1, d), e(d, a1), e(d, a1 + d)],
+      `Følgen er ${[0, 1, 2, 3].map(i => n(a1 + i * d)).join(', ')}, … ${mk('Økningen ' + n(d) + ' blir tallet foran ' + N)}. For ${N} = 1 må ${n(d)} · 1 + <i>b</i> = ${a1}, så <i>b</i> = ${n(a1 - d)}.`); }
+]
+});
+
+const LEVELS = [
+  { id: 'lett', name: 'Lett', desc: 'Grunnleggende' },
+  { id: 'middels', name: 'Middels', desc: 'Litt mer utfordrende' },
+  { id: 'vanskelig', name: 'Vanskelig', desc: 'Målet er å klare alle disse' }
+];
+function make(topicId, level, avoid) {
+  const t = TOP.find(x => x.id === topicId), arr = t[level];
+  let idx; do { idx = ri(0, arr.length - 1); } while (arr.length > 1 && idx === avoid);
+  const q = arr[idx]();
+  q.gi = idx; q.topic = topicId; q.level = level;
+  return q;
+}
+return { TOPICS: TOP.map(t => ({ id: t.id, name: t.name })), LEVELS, make, n, _TOP: TOP };
+})();
+</script>
+
+<script>
+(() => {
+const { TOPICS, LEVELS, make, n } = GEN;
+const KEY = 'mengdetrening10-v1';
+let store = { level: 'lett', topic: 'blandet', hist: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = Object.assign(store, s); } catch (e) {}
+if (!LEVELS.some(l => l.id === store.level)) store.level = 'lett';
+if (store.topic !== 'blandet' && !TOPICS.some(t => t.id === store.topic)) store.topic = 'blandet';
+if (!store.hist || typeof store.hist !== 'object') store.hist = {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+const narrow = () => window.innerWidth <= 640;
+const smooth = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
+let cur = null, answered = false, lastTopic = null;
+const lastIdx = {}, session = { right: 0, total: 0, streak: 0 };
+if (store.session && typeof store.session === 'object') ['right', 'total', 'streak'].forEach(k => { if (Number.isFinite(store.session[k])) session[k] = store.session[k]; });
+
+function renderControls() {
+  $('levels').innerHTML = LEVELS.map(l => `<button type="button" role="radio" class="level lv-${l.id}" id="lv-${l.id}" data-lv="${l.id}" aria-checked="${store.level === l.id}"><span class="lv-name"><span class="shape" aria-hidden="true"></span>${l.name}</span><span class="lv-desc">${l.desc}</span></button>`).join('');
+  $('topics').innerHTML = [{ id: 'blandet', name: 'Alle temaer' }, ...TOPICS].map(t => `<button type="button" class="chip" id="tp-${t.id}" data-tp="${t.id}" aria-pressed="${store.topic === t.id}">${t.name}</button>`).join('');
+  const box = $('topics'), sel = $('tp-' + store.topic);
+  if (sel && box.scrollWidth > box.clientWidth) box.scrollLeft = sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2;
+}
+function nextQ() {
+  let tp = store.topic;
+  if (tp === 'blandet') { do { tp = TOPICS[Math.floor(Math.random() * TOPICS.length)].id; } while (tp === lastTopic); }
+  const key = tp + '|' + store.level;
+  let q = null;
+  for (let i = 0; i < 6 && !q; i++) { try { q = make(tp, store.level, lastIdx[key]); } catch (e) { console.error(e); } }
+  if (!q) return;
+  lastIdx[key] = q.gi; lastTopic = tp; cur = q; answered = false;
+  store.cur = q; store.answered = false; save();
+  renderQ();
+}
+function renderQ() {
+  const q = cur, t = TOPICS.find(x => x.id === q.topic), l = LEVELS.find(x => x.id === q.level);
+  $('meta').innerHTML = `<span class="tag lv-${l.id}"><span class="shape" aria-hidden="true"></span>${l.name}</span><span>${t.name}</span>`;
+  $('qtext').innerHTML = q.q;
+  $('qfig').innerHTML = q.fig || ''; $('qfig').hidden = !q.fig;
+  $('hint').textContent = '';
+  if (q.type === 'num') {
+    $('answer-area').innerHTML = `<div class="numrow"><label class="sr" for="ans">Ditt svar</label><input id="ans" type="text" inputmode="${q.frac ? 'text' : 'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Svar">${q.unit ? `<span class="unit">${q.unit}</span>` : ''}<button type="button" class="btn ghost small" id="signbtn" aria-label="Bytt fortegn">±</button></div>${q.frac ? '<p class="note">Du kan svare med brøk, for eksempel 3/4.</p>' : ''}`;
+    if (fine) setTimeout(() => { const el = $('ans'); if (el) el.focus({ preventScroll: true }); }, 0);
+  } else {
+    $('answer-area').innerHTML = `<div class="opts" role="group" aria-label="Svaralternativer">${q.options.map((o, i) => `<button type="button" class="opt" id="opt-${i}" data-i="${i}"><span class="k" aria-hidden="true">${i + 1}</span><span class="ot">${o}</span></button>`).join('')}</div>`;
+  }
+  $('checkbtn').hidden = q.type !== 'num';
+  $('skipbtn').hidden = false;
+  $('nextbtn').hidden = true;
+  $('fb').hidden = true; $('fb').innerHTML = '';
+  const card = $('card'); card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+  if (narrow() && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: smooth() });
+}
+function parseAns(s) {
+  s = String(s).replace(/[−–—]/g, '-').replace(/[\s  ]/g, '').replace(/^[a-zA-ZæøåÆØÅ]*=/, '').replace(/[a-zA-ZæøåÆØÅ%°²³]+$/, '');
+  if (/^-?\d+([.,]\d+)?\/-?\d+([.,]\d+)?$/.test(s)) { const [a, b] = s.split('/').map(t => parseFloat(t.replace(',', '.'))); return b === 0 ? NaN : a / b; }
+  s = s.replace(',', '.');
+  if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+function checkNum() {
+  if (answered || !cur || cur.type !== 'num') return;
+  const raw = $('ans').value.trim();
+  if (!raw) { $('hint').textContent = 'Skriv inn et svar først.'; return; }
+  const v = parseAns(raw);
+  if (!Number.isFinite(v)) { $('hint').textContent = 'Skriv et tall, for eksempel 12, −3, 2,5 eller 3/4.'; return; }
+  const tol = cur.tol != null ? cur.tol : 1e-6 + Math.abs(cur.answer) * 1e-9;
+  finish(Math.abs(v - cur.answer) <= tol, v);
+}
+function pickOpt(i) {
+  if (answered || !cur || cur.type !== 'mc') return;
+  const ci = cur.options.indexOf(cur.correct), ok = i === ci;
+  cur.options.forEach((_, j) => { const b = $('opt-' + j); if (!b) return; b.disabled = true; if (j === ci) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); else b.classList.add('dim'); });
+  finish(ok, i);
+}
+function finish(ok, given) {
+  answered = true;
+  const q = cur, key = q.topic + '|' + q.level;
+  if (given !== null) {
+    session.total++;
+    if (ok) { session.right++; session.streak++; } else session.streak = 0;
+    const h = Array.isArray(store.hist[key]) ? store.hist[key] : [];
+    h.push(ok ? 1 : 0); while (h.length > 10) h.shift();
+    store.hist[key] = h;
+  } else if (q.type === 'mc') {
+    const ci = q.options.indexOf(q.correct);
+    q.options.forEach((_, j) => { const b = $('opt-' + j); if (b) { b.disabled = true; b.classList.add(j === ci ? 'right' : 'dim'); } });
+  }
+  store.session = Object.assign({}, session); store.answered = true; save();
+  if (q.type === 'num') { $('ans').disabled = true; $('signbtn').disabled = true; }
+  const ansText = q.type === 'num' ? (q.show || n(q.answer)) + (q.unit ? ' ' + q.unit : '') : q.correct;
+  const fb = $('fb');
+  fb.className = 'fb ' + (given === null ? 'show' : ok ? 'ok' : 'bad');
+  fb.innerHTML = `<p class="fb-h">${given === null ? 'Løsning' : ok ? 'Riktig!' : 'Ikke riktig'}</p>${ok ? '' : `<p>Riktig svar: <strong>${ansText}</strong></p>`}<div class="expl">${q.expl}</div>`;
+  fb.hidden = false;
+  $('hint').textContent = '';
+  $('checkbtn').hidden = true; $('skipbtn').hidden = true; $('nextbtn').hidden = false;
+  $('nextbtn').focus({ preventScroll: true });
+  if (narrow()) { const r = $('nextbtn').getBoundingClientRect(); if (r.bottom > window.innerHeight) $('nextbtn').scrollIntoView({ block: 'end', behavior: smooth() }); }
+  renderStats(); renderProgress();
+}
+function renderStats() {
+  $('st-right').textContent = session.right;
+  $('st-total').textContent = session.total;
+  $('st-streak').textContent = session.streak;
+}
+function renderProgress() {
+  let mastered = 0;
+  $('prog-body').innerHTML = TOPICS.map(t => `<tr><th scope="row">${t.name}</th>${LEVELS.map(l => {
+    const h = Array.isArray(store.hist[t.id + '|' + l.id]) ? store.hist[t.id + '|' + l.id] : [], r = h.reduce((a, b) => a + b, 0), done = h.length >= 10 && r >= 8;
+    if (done && l.id === 'vanskelig') mastered++;
+    return `<td><span class="pc ${done ? 'done' : h.length ? 'some' : ''}" title="${r} riktige av de ${h.length} siste">${h.length ? r + '/' + h.length : '–'}</span></td>`;
+  }).join('')}</tr>`).join('');
+}
+
+$('levels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; store.level = b.dataset.lv; save(); renderControls(); nextQ(); });
+$('topics').addEventListener('click', e => { const b = e.target.closest('[data-tp]'); if (!b) return; store.topic = b.dataset.tp; save(); renderControls(); nextQ(); });
+$('answer-area').addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (o) { pickOpt(+o.dataset.i); return; }
+  if (e.target.closest('#signbtn')) { const el = $('ans'); const v = el.value.trim(); el.value = /^[-−]/.test(v) ? v.replace(/^[-−]\s*/, '') : '−' + v; el.focus(); }
+});
+$('answer-area').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); e.stopPropagation(); checkNum(); } });
+$('checkbtn').addEventListener('click', checkNum);
+$('skipbtn').addEventListener('click', () => { if (!answered) finish(false, null); });
+$('nextbtn').addEventListener('click', () => { nextQ(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === 'Enter' && answered && tag !== 'button' && tag !== 'summary') { e.preventDefault(); nextQ(); return; }
+  if (!answered && cur && cur.type === 'mc' && tag !== 'input' && /^[1-4]$/.test(e.key)) { const i = +e.key - 1; if (i < cur.options.length) pickOpt(i); }
+});
+let resetArmed = null;
+$('resetbtn').addEventListener('click', () => {
+  const b = $('resetbtn');
+  if (resetArmed) { clearTimeout(resetArmed); resetArmed = null; store.hist = {}; session.right = session.total = session.streak = 0; store.session = Object.assign({}, session); save(); renderStats(); renderProgress(); b.textContent = 'Fremgangen er nullstilt'; setTimeout(() => { b.textContent = 'Nullstill fremgang'; }, 2000); return; }
+  b.textContent = 'Trykk igjen for å bekrefte';
+  resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Nullstill fremgang'; }, 3500);
+});
+
+renderControls(); renderStats(); renderProgress();
+const saved = store.cur;
+if (saved && !store.answered && typeof saved.q === 'string' && TOPICS.some(t => t.id === saved.topic) && saved.level === store.level && (store.topic === 'blandet' || store.topic === saved.topic) && (saved.type === 'num' ? Number.isFinite(saved.answer) : Array.isArray(saved.options) && saved.options.includes(saved.correct))) { cur = saved; lastTopic = saved.topic; renderQ(); } else nextQ();
+})();
+</script>
+</body>
+</html>
